@@ -1,0 +1,61 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
+  --color-ink: #16181d;
+  --color-pen: #2457f5;
+  --color-sun: #ffd21f;
+  --color-line: #dcdde0;
+}
+
+html, body, #root { height: 100%; }
+body { background: var(--color-ink); color: var(--color-ink); overflow: hidden; }
+
+/* The stage is a size container, so controls scale with it and always fit. */
+.stage {
+  container-type: inline-size;
+  aspect-ratio: 16 / 9;
+  width: min(100vw, 100dvh * 16 / 9);
+  touch-action: none;
+  user-select: none;
+}
+.stage > * { --u: clamp(18px, 4.3cqw, 56px); }
+.layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.checker { background: repeating-conic-gradient(#e9eaec 0 25%, #fff 0 50%) 0 0 / 28px 28px; }
+
+.tray {
+  position: absolute;
+  display: flex;
+  background: #fff;
+  border-radius: calc(var(--u) * 0.32);
+  padding: calc(var(--u) * 0.1);
+  gap: 2px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .2), 0 6px 20px rgb(0 0 0 / .14);
+}
+.key {
+  width: var(--u); height: var(--u); flex: none;
+  display: grid; place-items: center;
+  border-radius: calc(var(--u) * 0.24);
+  cursor: pointer;
+  transition: background .12s;
+}
+.key svg { width: 46%; height: 46%; }
+.key:hover:not(:disabled) { background: #eef0f3; }
+.key:disabled { opacity: .3; cursor: default; }
+.key[aria-pressed='true'], .key[aria-expanded='true'] { background: var(--color-pen); color: #fff; }
+.key.swatch[aria-pressed='true'] { background: none; box-shadow: inset 0 0 0 3px var(--color-pen); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 8px 14px; border-radius: 10px;
+  background: #eef0f3; font-weight: 600; text-align: center; cursor: pointer;
+}
+.btn:hover:not(:disabled) { background: #e2e5ea; }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn.go, .btn[aria-pressed='true'] { background: var(--color-pen); color: #fff; }
+.btn.go:hover:not(:disabled) { background: #1a45cc; }
+:focus-visible { outline: 3px solid var(--color-pen); outline-offset: 2px; }
+
+.demo-line { stroke-dasharray: 1; animation: ink 2.6s cubic-bezier(.5, 0, .3, 1) both; }
+@keyframes ink { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
