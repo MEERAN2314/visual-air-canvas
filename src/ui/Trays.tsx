@@ -140,3 +140,23 @@ export function MenuTray() {
     </div>
   )
 }
+
+export function Status() {
+  const { busy, notice, camera, hands, replaying, recording, voice, game, lesson } = useStore()
+  const text =
+    busy || notice ||
+    (recording ? 'Recording the replay…' : replaying ? 'Replaying' : camera === 'on' && !hands && !lesson ? 'Hold a hand up to the camera' : '')
+  return (
+    <div className={`pointer-events-none absolute left-[1.4cqw] ${game ? 'top-[9cqw]' : 'top-[1.8cqw]'} flex flex-wrap gap-2 text-[clamp(12px,1.25cqw,16px)] font-semibold`}>
+      <p role="status" className={text ? `${lesson ? 'max-w-[24cqw]' : 'max-w-[46cqw]'} rounded-lg bg-ink px-3 py-1.5 text-white` : 'sr-only'}>{text}</p>
+      {voice === 'on' && (
+        <p className="flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5"><Mic size={15} /> Listening</p>
+      )}
+      {replaying && (
+        <button data-ui className="pointer-events-auto rounded-lg bg-white px-3 py-1.5" onClick={() => getEngine().stopReplay()}>
+          Stop
+        </button>
+      )}
+    </div>
+  )
+}
