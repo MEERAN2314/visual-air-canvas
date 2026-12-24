@@ -708,6 +708,26 @@ export class Powers {
     }
   }
 
+  private paintShots(ctx: Ctx, now: number) {
+    this.shots = this.shots.filter((s) => {
+      const t = (now - s.born) / 190
+      if (t < 0) return true
+      if (t >= 1) {
+        this.hit(s, now)
+        return false
+      }
+      // Grows as it nears the glass.
+      const p = { x: s.from.x + (s.to.x - s.from.x) * t, y: s.from.y + (s.to.y - s.from.y) * t }
+      const a = Math.atan2(s.to.y - s.from.y, s.to.x - s.from.x)
+      const r = 9 + 24 * t
+      const tail = polar(p, a + Math.PI, r * 2.4)
+      streak(ctx, '#19b9ff', tail.x, tail.y, r * 4.5, r * 0.8, a, 0.9)
+      glow(ctx, '#19b9ff', p.x, p.y, r * 3, 0.9)
+      glow(ctx, '#ffffff', p.x, p.y, r, 1)
+      return true
+    })
+  }
+
 }
 
 /** Fern-like ice cracks growing in from the edges. `at` is how frosty it must be before each appears. */
