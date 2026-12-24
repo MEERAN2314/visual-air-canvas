@@ -91,6 +91,13 @@ describe('power signs', () => {
   it.each(['palm', 'fist', 'point', 'web', 'ice'] as const)('recognises %s', (pose) => {
     expect(readPose(hand(pose))).toBe(pose)
   })
+  it('waits for a sign to hold before switching', () => {
+    const r = new PoseReader()
+    for (let i = 0; i < 4; i++) r.read(hand('fist'))
+    expect(r.read(hand('web'))).toBe('fist')
+    r.read(hand('web'))
+    expect(r.read(hand('web'))).toBe('web')
+  })
 })
 
 describe('smoothing', () => {
