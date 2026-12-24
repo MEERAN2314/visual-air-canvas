@@ -171,3 +171,20 @@ export function SelectionBar() {
     </div>
   )
 }
+
+export function SlideBar() {
+  const slides = useStore((s) => s.slides)
+  if (!slides) return null
+  return (
+    <div data-ui className="tray right-[1.4cqw] top-[1.4cqw] items-center text-[clamp(12px,1.3cqw,17px)] font-semibold">
+      <Key label="Previous slide" icon={ChevronLeft} disabled={slides.index === 0} onClick={() => void goToSlide(-1)} />
+      <span className="min-w-[5em] text-center tabular-nums">{slides.index + 1} of {slides.count}</span>
+      <Key label="Next slide" icon={ChevronRight} disabled={slides.index === slides.count - 1} onClick={() => void goToSlide(1)} />
+      <Key label="Full screen" icon={Maximize} onClick={toggleFullscreen} />
+      <Key label="Close slides" icon={X} onClick={closeSlides} />
+    </div>
+  )
+}
+
+export const toggleFullscreen = () =>
+  void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {})
