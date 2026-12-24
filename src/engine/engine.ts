@@ -566,6 +566,13 @@ export class Engine {
 
   private runHands(now: number) {
     const { main, other } = this
+    if (this.powers) {
+      for (const h of [main, other]) {
+        if (h.reading) this.touchUi(h, now)
+        h.pressed = h.reading?.gesture === 'pinch'
+      }
+      return
+    }
     const g = main.reading?.gesture
     // 'aim' appears only when the person chose to draw by pointing.
     const mainPinch = g === 'pinch' || g === 'aim'
