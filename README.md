@@ -2,6 +2,10 @@
 
 Draw in the air with your hand. A webcam tracks your fingers and the app turns a pinch into a pen stroke. Switch on superpowers and hand signs set off fire, lightning, lasers and more. Everything runs in the browser on your own computer: no server, no account, and no internet after setup.
 
+<p align="center">
+  <img src="docs/images/demo.webp" width="720" alt="Demo: hand signs set off fire, a shockwave, lightning, a laser, ice, claws, an aura, a Kamehameha and bullets">
+</p>
+
 ## Run it
 
 You need Node 22 or newer, and internet for the first two commands only.
