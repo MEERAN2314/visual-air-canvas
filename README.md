@@ -47,3 +47,17 @@ The mouse does everything too. Shortcuts: `D` draw, `E` erase, `V` select, `T` t
 - Voice commands (English)
 
 Drawings are not saved between visits. Save a picture before closing the tab.
+
+## How it fits together
+
+- `src/engine/` runs outside React at the screen's frame rate. `engine.ts` turns hands or the mouse into actions, `tracker.ts` wraps MediaPipe, and `gestures.ts`, `shapes.ts`, `geometry.ts`, `document.ts` and `replay.ts` are plain logic with tests.
+- `src/features/` holds slides, games, voice and handwriting. The models run in `ai.worker.ts` so drawing stays smooth.
+- `src/actions.ts` is what buttons, shortcuts and voice all call.
+- `src/ui/` is the React interface, and `src/store.ts` holds shared settings.
+
+```bash
+npm test        # logic tests, no camera needed
+npm run build   # static site in dist/, for any HTTPS host
+```
+
+Models: MediaPipe Hand Landmarker, and `quickdraw-mobilevit-small`, `trocr-small-handwritten` and `whisper-tiny.en` from Hugging Face.
