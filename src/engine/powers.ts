@@ -57,6 +57,7 @@ export class Powers {
   private holes: Hole[] = []
   private slashes: Slash[] = []
   private bolts: { at: number; paths: { pts: Vec[]; main: boolean }[]; ends: Vec[] } = { at: 0, paths: [], ends: [] }
+  private frostLines = growFrost()
   private last = 0
   private dark = 0
   private frost = 0
@@ -339,4 +340,54 @@ export class Powers {
     }
   }
 
+  private paintFrost(ctx: Ctx) {
+    const f = this.frost
+    if (f < 0.02) return
+    const g = ctx.createRadialGradient(STAGE_W / 2, STAGE_H / 2, 320, STAGE_W / 2, STAGE_H / 2, 780)
+    g.addColorStop(0, 'rgba(200,240,255,0)')
+    g.addColorStop(1, `rgba(214,244,255,${0.7 * f})`)
+    ctx.fillStyle = g
+    ctx.fillRect(-40, -40, STAGE_W + 80, STAGE_H + 80)
+    // Ice ferns creep in from the edges.
+    ctx.lineCap = 'round'
+    ctx.strokeStyle = '#f2fbff'
+    for (const [width, main] of [[2.6, true], [1.2, false]] as const) {
+      ctx.globalAlpha = Math.min(f * 1.4, 0.85)
+      ctx.lineWidth = width
+      ctx.beginPath()
+      for (const s of this.frostLines) {
+        if (s.main !== main || s.at > f) continue
+        const k = clamp01((f - s.at) * 14)
+        ctx.moveTo(s.a.x, s.a.y)
+        ctx.lineTo(s.a.x + (s.b.x - s.a.x) * k, s.a.y + (s.b.y - s.a.y) * k)
+      }
+      ctx.stroke()
+    }
+    ctx.globalAlpha = 1
+  }
+
+}
+
+/** Fern-like ice cracks growing in from the edges. `at` is how frosty it must be before each appears. */
+function growFrost() {
+  const out: { a: Vec; b: Vec; at: number; main: boolean }[] = []
+  const grow = (from: Vec, angle: number, long: number, at: number, depth: number) => {
+    let p = from
+    const steps = depth === 2 ? 9 : 4
+    for (let i = 0; i < steps; i++) {
+      angle += rand(-0.16, 0.16)
+      const q = polar(p, angle, long / steps)
+      const when = at + (i / steps) * (depth === 2 ? 0.6 : 0.16)
+      out.push({ a: p, b: q, at: when, main: depth === 2 })
+      if (depth) for (const side of [-1, 1]) grow(q, angle + side * rand(0.7, 1), long * (0.34 - i * 0.026), when + 0.04, depth - 1)
+      p = q
+    }
+  }
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * TAU + rand(-0.12, 0.12)
+    // Start on the picture's edge, heading for the middle.
+    const k = Math.min(STAGE_W / 2 / Math.abs(Math.cos(a) || 1e-6), STAGE_H / 2 / Math.abs(Math.sin(a) || 1e-6))
+    grow(polar({ x: STAGE_W / 2, y: STAGE_H / 2 }, a, k + 8), a + Math.PI + rand(-0.3, 0.3), rand(130, 260), rand(0.05, 0.25), 2)
+  }
+  return out
 }
