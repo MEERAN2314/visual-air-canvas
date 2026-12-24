@@ -159,6 +159,71 @@ export class Powers {
   }
 
 
+  // ---- One frame ----
+
+  /** Paints one frame and returns the powers in use. Runs for every screen refresh. */
+  paint(ctx: Ctx, now: number): Power[] {
+    const dt = Math.min(Math.max((now - this.last) / 1000, 0), 0.05)
+    this.last = now
+    const live = this.hands.filter((h) => now - h.seen < LOST_MS && h.points.length)
+    for (const h of this.hands) if (!live.includes(h) && h.pose !== 'none') this.change(h, 'none', now)
+    const used = new Set<Power>()
+    const doing = (pose: Pose) => live.filter((h) => h.pose === pose)
+
+    const pushing = this.updateKame(live, now, dt)
+    if (pushing) used.add('kame')
+    this.rings = this.rings.filter((r) => now - r.born < 1000)
+    this.holes = this.holes.filter((o) => now - o.born < HOLE_MS)
+
+    ctx.save()
+    ctx.clearRect(0, 0, STAGE_W, STAGE_H)
+    this.bendPicture(ctx, now)
+    // Dim the picture while a power is on, so light looks like light.
+    const active = live.some((h) => h.pose !== 'none') || this.sparks.busy || pushing
+    this.dark += ((active ? 0.45 : 0.12) - this.dark) * Math.min(dt * 5, 1)
+    ctx.fillStyle = `rgba(6,8,20,${this.dark})`
+    ctx.fillRect(-40, -40, STAGE_W + 80, STAGE_H + 80)
+    this.paintWebs(ctx, now)
+
+    ctx.globalCompositeOperation = 'lighter'
+    const cheer = doing('thumb')
+    if (cheer.length) used.add('aura')
+    this.paintAura(ctx, cheer, now, dt)
+    if (pushing) this.paintKame(ctx, live, now, dt)
+
+    // Hands busy with a Kamehameha, or that just flicked, do nothing else.
+    const free = live.filter((h) => !pushing && now - h.shotAt > QUIET_MS)
+    for (const h of free) {
+      if (h.pose !== 'fist' && h.pose !== 'palm') h.charge = Math.max(0, h.charge - dt)
+      if (h.pose === 'fist') used.add('fire'), this.paintFire(ctx, h, now, dt)
+      if (h.pose === 'palm') used.add('shield'), this.paintShield(ctx, h, now, dt)
+      if (h.pose === 'gun') used.add('laser'), this.paintLaser(ctx, h, now, dt)
+      if (h.pose === 'ice') used.add('ice'), this.paintIce(ctx, h, now, dt)
+      if (h.pose === 'claws') used.add('claws'), this.paintClaws(ctx, h, now)
+      if (h.pose === 'flick') used.add('bullets'), this.paintLoaded(ctx, h, now)
+      if (h.pose === 'web') {
+        used.add('web')
+        if (now - h.webAt > 1000) this.shootWeb(h, now)
+      }
+    }
+    const zapping = free.filter((h) => h.pose === 'point')
+    if (zapping.length) used.add('lightning'), this.paintLightning(ctx, zapping, now, dt)
+
+    this.paintSlashes(ctx, now)
+    this.sparks.paint(ctx, now, dt)
+    if (this.rings.length) used.add('blast'), this.paintBlast(ctx, now)
+    if (this.shots.length) used.add('bullets'), this.paintShots(ctx, now)
+    ctx.globalCompositeOperation = 'source-over'
+
+    const cold = used.has('ice')
+    this.frost += ((cold ? 1 : 0) - this.frost) * Math.min(dt * (cold ? 0.8 : 1.4), 1)
+    this.paintFrost(ctx)
+    this.paintHoles(ctx, now)
+    ctx.restore()
+    this.rumble(used, free, now)
+    return [...used]
+  }
+
   /** Shock fronts push the camera picture outwards, like heat haze or glass. */
   private bendPicture(ctx: Ctx, now: number) {
     const v = this.video
