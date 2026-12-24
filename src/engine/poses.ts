@@ -12,3 +12,8 @@ const straight = (l: Landmark[]) =>
   [[6, 8], [10, 12], [14, 16], [18, 20]].map(([pip, tip]) => len(l[tip], l[0]) > 1.12 * len(l[pip], l[0]))
 /** Thumb stuck well out from the hand, rather than resting on it. */
 const thumbOut = (l: Landmark[]) => len(l[4], l[5]) > 0.7 * len(l[0], l[9])
+
+/** Gap between thumb and pointer fingertips, relative to the palm. */
+export const flickGap = (l: Landmark[]) => len(l[4], l[8]) / (len(l[0], l[9]) || 1)
+/** Pointer finger loaded against the thumb. In a fist the fingertip is tucked in, so that doesn't count. */
+export const flickReady = (l: Landmark[]) => flickGap(l) < 0.32 && len(l[8], l[5]) > 0.48 * len(l[0], l[9])
