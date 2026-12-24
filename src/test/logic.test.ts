@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { Doc } from '../engine/document'
 import { bounds, densify, eraseAlong, hitTest, transformItem, twoPointSimilarity } from '../engine/geometry'
 import { fitToStage, GestureReader, handDistance } from '../engine/gestures'
+import { PoseReader, readPose } from '../engine/poses'
 import { OneEuro } from '../engine/oneEuro'
 import { buildTimeline } from '../engine/replay'
 import { solid } from '../engine/solids'
@@ -83,6 +84,12 @@ describe('gestures', () => {
   })
   it('puts the pen on the pointer fingertip, mirrored', () => {
     expect(new GestureReader().read(hand('pinch'), 0.5).pen.x).toBeCloseTo(1280 - 545)
+  })
+})
+
+describe('power signs', () => {
+  it.each(['palm', 'fist', 'point', 'web', 'ice'] as const)('recognises %s', (pose) => {
+    expect(readPose(hand(pose))).toBe(pose)
   })
 })
 
