@@ -121,3 +121,36 @@ export function densify(points: Point[], step = 8): Point[] {
   })
   return out
 }
+
+/**
+ * Rubs out everything within r of the segment a→b, splitting strokes where it cuts them.
+ * `see` maps a point to where it appears on screen, for erasing in a turned 3D view.
+ */
+export function eraseAlong(items: Item[], a: Vec, b: Vec, r: number, see: (p: Point) => Vec = (p) => p): Item[] {
+  let changed = false
+  const out = items.flatMap((it): Item[] => {
+    if (it.kind === 'text') {
+      const at = { ...it, ...see({ x: it.x, y: it.y, z: 0, t: 0 }) }
+      if (!hitTest([at], b, r)) return [it]
+      changed = true
+      return []
+    }
+    const gone = (p: Point) => distToSegment(see(p), a, b) < r + it.size / 2
+    const pts = densify(it.points)
+    if (!pts.some(gone)) return [it]
+    changed = true
+    const pieces: Stroke[] = []
+    let run: Point[] = []
+    const flush = () => {
+      if (run.length > 1) {
+        const t0 = run[0].t
+        pieces.push({ ...it, id: newId(), points: run.map((p) => ({ ...p, t: p.t - t0 })) })
+      }
+      run = []
+    }
+    for (const p of pts) gone(p) ? flush() : run.push(p)
+    flush()
+    return pieces
+  })
+  return changed ? out : items
+}
