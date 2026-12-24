@@ -147,7 +147,7 @@ function DepthPanel() {
 }
 
 function HelpPanel() {
-  const { view3d, drawWith, slides, game } = useStore()
+  const { view3d, drawWith, slides, game, powers } = useStore()
   const rows: [string, string][] = [
     [drawWith === 'point' ? 'Pointer finger up' : 'Thumb touches pointer finger', 'Draw, or use the chosen tool'],
     [drawWith === 'point' ? 'Raise a second finger' : 'Fingers apart', 'Lift the pen'],
@@ -161,9 +161,9 @@ function HelpPanel() {
   ]
   return (
     <>
-      <button className="btn go" onClick={() => startLesson('basics')}>Practise the basics</button>
+      <button className="btn go" onClick={() => { if (powers) stopPowers(); startLesson('basics') }}>Practise the basics</button>
       <button
-        className="btn" onClick={() => { if (!view3d) getEngine().set3d(true); startLesson('depth') }}
+        className="btn" onClick={() => { if (powers) stopPowers(); if (!view3d) getEngine().set3d(true); startLesson('depth') }}
         disabled={!view3d && !!(slides || game)}
       >
         Practise 3D drawing
