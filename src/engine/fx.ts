@@ -129,4 +129,60 @@ export class Sparks {
       this.add('spark', at, { x: Math.cos(a) * v, y: Math.sin(a) * v }, now, rand(350, 1000), rand(size * 0.35, size), colors[Math.floor(rand(0, colors.length))])
     }
   }
+
+  paint(ctx: Ctx, now: number, dt: number) {
+    this.list = this.list.filter((s) => now - s.born < s.life)
+    for (const s of this.list) {
+      const t = clamp01((now - s.born) / s.life)
+      const keep = 1 - Math.min(dt * DRAG[s.kind], 1)
+      s.vx *= keep
+      s.vy = s.vy * keep + WEIGHT[s.kind] * dt
+      s.x += s.vx * dt
+      s.y += s.vy * dt
+      if (s.kind === 'fire') {
+        // Tongues: stretched the way they move, licking from side to side.
+        const x = s.x + Math.sin(now / 95 + s.spin) * s.size * 0.22 * (0.3 + t)
+        const color = FLAME[Math.min(FLAME.length - 1, Math.floor(t * FLAME.length))]
+        const wide = s.size * (1 - t * 0.7)
+        streak(ctx, color, x, s.y, wide * 1.8, wide * 0.72, Math.atan2(s.vy, s.vx), Math.min(t * 7, 1) * (1 - t) * 0.42)
+      } else if (s.kind === 'ember') {
+        const x = s.x + Math.sin(now / 160 + s.spin) * 9
+        const blink = 0.6 + 0.4 * Math.sin(now / 60 + s.spin * 3)
+        glow(ctx, '#ff8a1f', x, s.y, s.size * 2.2, (1 - t) * 0.6 * blink)
+        glow(ctx, '#ffe08a', x, s.y, s.size * 0.8, (1 - t) * blink)
+      } else if (s.kind === 'shard') {
+        const a = s.spin + t * 4
+        ctx.globalAlpha = (1 - t) * 0.85
+        ctx.fillStyle = s.color
+        ctx.beginPath()
+        follow(ctx, [polar(s, a, s.size), polar(s, a + 1.8, s.size * 0.35), polar(s, a + Math.PI, s.size * 0.7), polar(s, a - 1.8, s.size * 0.35)])
+        ctx.fill()
+        // One face catches the light as it turns.
+        ctx.globalAlpha = (1 - t) * Math.max(0, Math.sin(a * 2))
+        ctx.fillStyle = '#ffffff'
+        ctx.beginPath()
+        follow(ctx, [polar(s, a, s.size), polar(s, a + 1.8, s.size * 0.35), polar(s, a + Math.PI, s.size * 0.7)])
+        ctx.fill()
+        ctx.globalAlpha = 1
+      } else if (s.kind === 'snow') {
+        const x = s.x + Math.sin(now / 300 + s.spin) * 14
+        ctx.globalAlpha = Math.min(t * 5, 1) * (1 - t)
+        ctx.strokeStyle = s.color
+        ctx.lineWidth = 1.4
+        ctx.beginPath()
+        for (let i = 0; i < 3; i++) {
+          const a = s.spin + now / 900 + (i * Math.PI) / 3
+          ctx.moveTo(x - Math.cos(a) * s.size, s.y - Math.sin(a) * s.size)
+          ctx.lineTo(x + Math.cos(a) * s.size, s.y + Math.sin(a) * s.size)
+        }
+        ctx.stroke()
+        ctx.globalAlpha = 1
+      } else {
+        const speed = Math.hypot(s.vx, s.vy)
+        const long = Math.max(s.size, speed * 0.028)
+        streak(ctx, s.color, s.x, s.y, long, s.size * 0.55, Math.atan2(s.vy, s.vx), 1 - t)
+        glow(ctx, '#ffffff', s.x, s.y, s.size * 0.5, (1 - t) * 0.8)
+      }
+    }
+  }
 }
