@@ -366,6 +366,19 @@ export class Powers {
     ctx.globalAlpha = 1
   }
 
+  // ---- Web: index and little finger up ----
+
+  private shootWeb(h: Hand, now: number) {
+    h.webAt = now
+    const to = {
+      x: Math.max(120, Math.min(STAGE_W - 120, h.palm.x + h.aim.x * 720)),
+      y: Math.max(110, Math.min(STAGE_H - 110, h.palm.y + h.aim.y * 720)),
+    }
+    this.webs.push({ from: h.points[0], to, born: now, seed: Math.random(), landed: false })
+    this.shaker.kick(-h.aim.x * 420, -h.aim.y * 420)
+    if (this.webs.length > 6) this.webs.shift()
+  }
+
 }
 
 /** Fern-like ice cracks growing in from the edges. `at` is how frosty it must be before each appears. */
