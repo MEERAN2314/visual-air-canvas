@@ -100,6 +100,32 @@ export class Powers {
     beam(ctx, '#ff9a24', 3 * (1 - pulse) + 0.5, 1 - pulse, () => ctx.arc(h.palm.x, h.palm.y, h.size * (0.7 + pulse * 1.1), 0, TAU))
   }
 
+  // ---- Shockwave: fist, then open the hand ----
+
+  private blast(h: Hand, now: number) {
+    this.rings.push({ ...h.palm, born: now, force: h.charge })
+    this.sparks.burst(h.palm, 70 + h.charge * 110, 250, 1700 * h.charge, now, WARM, 15)
+    for (let i = 0; i < 20; i++) {
+      const a = rand(0, TAU)
+      this.sparks.add('ember', h.palm, { x: Math.cos(a) * rand(100, 600), y: Math.sin(a) * rand(100, 600) }, now, rand(900, 1900), rand(4, 9))
+    }
+    this.shaker.kick(rand(-500, 500), 900 * h.charge, rand(-0.6, 0.6), 2.6 * h.charge)
+    h.charge = 0
+  }
+
+  private paintBlast(ctx: Ctx, now: number) {
+    for (const r of this.rings) {
+      const t = (now - r.born) / 1000
+      if (!this.calm) glow(ctx, '#ffd98a', r.x, r.y, 240 + t * 1000, (1 - t) ** 4 * 0.75 * r.force)
+      this.rays(ctx, r, '#ffb35c', 22, easeOut(t * 1.4) * 760 * r.force, (1 - t) ** 2 * 0.5, r.born)
+      for (const [delay, color, weight] of [[0, '#ff9a24', 11], [0.07, '#ff5a1c', 6], [0.16, '#ffd98a', 3.5]] as const) {
+        const k = t - delay
+        if (k <= 0) continue
+        beam(ctx, color, weight * (1 - k) + 0.6, (1 - k) ** 2, () => ctx.arc(r.x, r.y, easeOut(k * 1.2) * (420 + 520 * r.force), 0, TAU))
+      }
+    }
+  }
+
   /** Shafts of light around a point, uneven but steady from frame to frame. */
   private rays(ctx: Ctx, at: Vec, color: string, n: number, long: number, alpha: number, seed: number) {
     if (long < 2) return
