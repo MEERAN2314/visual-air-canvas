@@ -160,3 +160,14 @@ export function Status() {
     </div>
   )
 }
+
+export function SelectionBar() {
+  const { selected, busy, view3d } = useStore()
+  if (!selected) return null
+  return (
+    <div data-ui className="tray bottom-[8.4cqw] left-1/2 -translate-x-1/2 text-[clamp(11px,1.25cqw,16px)]">
+      {!view3d && <button className="btn whitespace-nowrap" disabled={!!busy} onClick={() => void convertHandwriting()}><Type size={18} /> Turn into text</button>}
+      <button className="btn whitespace-nowrap" onClick={() => getEngine().deleteSelected()}><Trash2 size={18} /> Delete</button>
+    </div>
+  )
+}
