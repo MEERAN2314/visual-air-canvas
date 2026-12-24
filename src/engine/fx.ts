@@ -90,3 +90,43 @@ export function bolt(a: Vec, b: Vec, rough = 0.16): Vec[] {
   }
   return pts
 }
+
+// ---- Particles ----
+
+type Kind = 'fire' | 'ember' | 'spark' | 'shard' | 'snow' | 'pull'
+type Spark = {
+  kind: Kind; x: number; y: number; vx: number; vy: number
+  born: number; life: number; size: number; color: string; spin: number
+}
+const MAX = 1200
+const FLAME = ['#ffe08a', '#ffb02e', '#ff7a14', '#ea3f10', '#8a1c0c']
+const DRAG: Record<Kind, number> = { fire: 1.3, ember: 0.7, spark: 2.2, shard: 1.7, snow: 0.8, pull: 0 }
+const WEIGHT: Record<Kind, number> = { fire: -120, ember: -90, spark: 320, shard: 160, snow: 60, pull: 0 }
+
+export class Sparks {
+  private list: Spark[] = []
+  constructor(private calm: boolean) {}
+  get busy() {
+    return this.list.length > 20
+  }
+
+  add(kind: Kind, at: Vec, v: Vec, now: number, life: number, size: number, color = '') {
+    if (this.list.length >= MAX) this.list.shift()
+    this.list.push({ kind, x: at.x, y: at.y, vx: v.x, vy: v.y, born: now, life, size, color, spin: rand(0, TAU) })
+  }
+
+  /** How many to add this frame for a steady rate per second, whatever the frame rate. */
+  count(perSecond: number, dt: number) {
+    const n = perSecond * dt * (this.calm ? 0.5 : 1)
+    return Math.floor(n) + (Math.random() < n % 1 ? 1 : 0)
+  }
+
+  /** Throws sparks out in every direction. */
+  burst(at: Vec, n: number, slow: number, fast: number, now: number, colors: string[], size = 12) {
+    for (let i = this.calm ? n / 2 : n; i > 0; i--) {
+      const a = rand(0, TAU)
+      const v = rand(slow, fast)
+      this.add('spark', at, { x: Math.cos(a) * v, y: Math.sin(a) * v }, now, rand(350, 1000), rand(size * 0.35, size), colors[Math.floor(rand(0, colors.length))])
+    }
+  }
+}
