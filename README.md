@@ -34,6 +34,24 @@ A short guide appears the first time you start and the first time you open 3D. R
 
 The mouse does everything too. Shortcuts: `D` draw, `E` erase, `V` select, `T` turn (3D), `[` `]` size, `Cmd/Ctrl+Z` undo, `Cmd/Ctrl+S` save, arrow keys change slide.
 
+## Superpowers
+
+Press the lightning button with the camera on. Drawing pauses, and hand signs become powers:
+
+| Hand sign | Power |
+|---|---|
+| Fist | Fire, which builds as you hold it |
+| Fist, then open your hand | Shockwave |
+| Open palm | Shield |
+| Point one finger, thumb tucked in | Lightning. Point with both hands to join them |
+| Point with your thumb out | Laser |
+| First and little finger up | Web |
+| Two fingers up | Ice |
+| Three fingers up | Claws. Swipe fast to slash |
+| Thumbs up | Hero aura |
+| Hold both hands together to charge, then push forwards or sideways | Kamehameha |
+| Touch pointer finger to thumb, then flick it out | Energy bullets that crack the screen |
+
 ## Features
 
 - Five brushes, eight colours, undo and redo, PNG export
