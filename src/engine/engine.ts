@@ -184,6 +184,7 @@ export class Engine {
     this.other = newHand()
     this.endSession()
     this.twoHand = null
+    if (this.powers) this.setPowers(false)
     set({ camera: 'off', hands: 0, ...(get().background === 'webcam' ? { background: 'whiteboard' } : {}) })
   }
 
