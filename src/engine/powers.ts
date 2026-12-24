@@ -193,4 +193,69 @@ export class Powers {
     }
   }
 
+  // ---- Lightning: one pointing finger, or both hands ----
+
+  private paintLightning(ctx: Ctx, hands: Hand[], now: number, dt: number) {
+    const tips = hands.map((h) => h.points[8])
+    if (now - this.bolts.at > 60) {
+      const paths: { pts: Vec[]; main: boolean }[] = []
+      const ends: Vec[] = []
+      const fork = (main: Vec[], angle: number, reach: number, depth: number) => {
+        for (let b = 0; b < (depth ? 3 : 2); b++) {
+          const from = main[Math.floor(main.length * rand(0.15, 0.85))]
+          const off = angle + rand(0.3, 0.9) * (Math.random() < 0.5 ? -1 : 1)
+          const far = reach * rand(0.2, 0.42)
+          const pts = bolt(from, polar(from, off, far), 0.2)
+          paths.push({ pts, main: false })
+          if (depth) fork(pts, off, far, depth - 1)
+        }
+      }
+      if (tips.length === 2) {
+        const a = Math.atan2(tips[1].y - tips[0].y, tips[1].x - tips[0].x)
+        for (let i = 0; i < 3; i++) {
+          const pts = bolt(tips[0], tips[1], 0.14)
+          paths.push({ pts, main: true })
+          if (!i) fork(pts, a, dist(tips[0], tips[1]) * 0.6, 0)
+        }
+      } else {
+        const d = unit(hands[0].points[6], hands[0].points[8])
+        for (let i = 0; i < 2; i++) {
+          const a = Math.atan2(d.y, d.x) + rand(-0.15, 0.15)
+          const reach = rand(460, 700)
+          const pts = bolt(tips[0], polar(tips[0], a, reach))
+          paths.push({ pts, main: true })
+          ends.push(pts[pts.length - 1])
+          fork(pts, a, reach, 1)
+        }
+      }
+      this.bolts = { at: now, paths, ends }
+      // A sharp crack every few strikes, in a random direction.
+      if (Math.random() < 0.4) this.shaker.kick(rand(-420, 420), rand(-420, 420), rand(-0.15, 0.15))
+    }
+    // Each strike is brightest as it lands, then thins out until the next.
+    const fade = 1 - (now - this.bolts.at) / 130
+    for (const p of this.bolts.paths) {
+      beam(ctx, '#4f7dff', (p.main ? 3.8 : 1.6) * (0.6 + fade * 0.4), (p.main ? 1 : 0.65) * fade, () => follow(ctx, p.pts), '#eaf1ff')
+    }
+    for (const e of this.bolts.ends) {
+      glow(ctx, '#4f7dff', e.x, e.y, 120, fade * 0.6)
+      if (Math.random() < 0.3) this.sparks.burst(e, 5, 100, 500, now, ['#a9c4ff'], 8)
+    }
+    for (const tip of tips) {
+      const throb = 1 + Math.sin(now / 38) * 0.18
+      glow(ctx, '#4f7dff', tip.x, tip.y, 150 * throb, 0.8)
+      glow(ctx, '#ffffff', tip.x, tip.y, 32 * throb, 1)
+      streak(ctx, '#8fb0ff', tip.x, tip.y, 190 * throb, 9, 0, 0.7)
+      // Small arcs crawl around the fingertip.
+      for (let i = 0; i < 3; i++) {
+        const a = rand(0, TAU)
+        const arc = bolt(polar(tip, a, 12), polar(tip, a + rand(0.6, 1.6), rand(38, 78)), 0.25)
+        beam(ctx, '#6f97ff', 1.1, 0.7, () => follow(ctx, arc))
+      }
+      for (let i = this.sparks.count(80, dt); i > 0; i--) {
+        this.sparks.add('spark', tip, { x: rand(-480, 480), y: rand(-480, 480) }, now, rand(120, 400), rand(4, 9), '#8fb0ff')
+      }
+    }
+  }
+
 }
