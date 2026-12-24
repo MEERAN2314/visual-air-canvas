@@ -72,3 +72,55 @@ export const isAim = (l: Landmark[]) => {
 export const isPalm = (l: Landmark[]) =>
   FINGERS.every(([, pip, tip]) => d3(l[tip], l[0]) > 1.18 * d3(l[pip], l[0])) &&
   d3(l[4], l[5]) > 0.42 * d3(l[0], l[9])
+
+/**
+ * Turns noisy per-frame hand landmarks into a steady gesture.
+ * Pinch uses two thresholds (close to start, clearly open to stop) so lines don't break,
+ * and palm/fist must hold for a few frames before they count.
+ */
+export class GestureReader {
+  private current: Gesture = 'point'
+  private candidate: Gesture = 'point'
+  private frames = 0
+
+  reset() {
+    this.current = this.candidate = 'point'
+    this.frames = 0
+  }
+
+  read(l: Landmark[], sensitivity: number, drawWith: DrawWith = 'pinch'): HandReading {
+    const next = this.settle(this.classify(l, sensitivity, drawWith))
+    const w = toStage(l[0])
+    const m = toStage(l[9])
+    return {
+      gesture: next,
+      pen: toStage(l[8]),
+      palm: { x: (w.x + m.x * 2) / 3, y: (w.y + m.y * 2) / 3 },
+      openness: pinchRatio(l) / pinchStart(sensitivity),
+    }
+  }
+
+  private classify(l: Landmark[], sensitivity: number, drawWith: DrawWith): Gesture {
+    const start = pinchStart(sensitivity)
+    if (isFist(l)) return 'fist'
+    if (drawWith === 'point' && isAim(l)) return 'aim'
+    if (pinchRatio(l) < (this.current === 'pinch' ? start * 1.5 : start)) return 'pinch'
+    return isPalm(l) ? 'palm' : 'point'
+  }
+
+  private settle(g: Gesture) {
+    if (g === this.current) {
+      this.frames = 0
+      this.candidate = g
+      return g
+    }
+    this.frames = g === this.candidate ? this.frames + 1 : 1
+    this.candidate = g
+    const needed = g === 'palm' || g === 'fist' ? 5 : 2
+    if (this.frames >= needed) {
+      this.current = g
+      this.frames = 0
+    }
+    return this.current
+  }
+}
