@@ -131,6 +131,34 @@ export class Powers {
     else if (pose === 'thumb') this.shaker.kick(0, -620, 0, 1.1)
   }
 
+  /** The finger springs off the thumb: loaded a moment ago, wide open now. */
+  private watchFlick(h: Hand, l: Landmark[], now: number) {
+    if (flickReady(l)) {
+      if (now - h.loadedAt > 200) h.loadedFrom = now
+      h.loadedAt = now
+      return
+    }
+    const quick = now - h.loadedAt < 280 && h.loadedAt - h.loadedFrom > 60
+    if (!quick || now - h.shotAt < 250 || flickGap(l) < 0.6) return
+    h.shotAt = now
+    h.loadedAt = -1e9
+    const tip = h.points[8]
+    const d = unit(h.points[5], tip)
+    const a = Math.atan2(d.y, d.x)
+    for (let i = 0; i < 3; i++) {
+      const to = polar(tip, a + rand(-0.45, 0.45), rand(170, 460))
+      // Keep holes on the picture, clear of the toolbars.
+      this.shots.push({
+        from: tip,
+        to: { x: Math.max(60, Math.min(STAGE_W - 130, to.x)), y: Math.max(60, Math.min(STAGE_H - 170, to.y)) },
+        born: now + i * 75,
+      })
+    }
+    this.sparks.burst(tip, 26, 150, 800, now, ['#9ff3ff', '#4fd8ff'], 9)
+    this.shaker.kick(-d.x * 260, -d.y * 260)
+  }
+
+
   // ---- Fire: a closed fist ----
 
   private paintFire(ctx: Ctx, h: Hand, now: number, dt: number) {
