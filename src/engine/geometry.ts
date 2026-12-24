@@ -89,3 +89,17 @@ export function twoPointSimilarity(a1: Vec, b1: Vec, a2: Vec, b2: Vec): Similari
     to: mid(a2, b2),
   }
 }
+
+/** Evens out small jumps in position and depth, keeping both ends in place. */
+export function smooth(points: Point[], passes = 4): Point[] {
+  let out = points
+  for (let n = 0; n < passes; n++) {
+    out = out.map((p, i) => {
+      const [a, b] = [out[i - 1], out[i + 1]]
+      if (!a || !b) return p
+      const mean = (u: number, v: number, w: number) => (u + v * 2 + w) / 4
+      return { ...p, x: mean(a.x, p.x, b.x), y: mean(a.y, p.y, b.y), z: mean(a.z, p.z, b.z) }
+    })
+  }
+  return out
+}
