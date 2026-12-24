@@ -99,3 +99,25 @@ describe('smoothing', () => {
     expect(gap).toBeLessThan(8)
   })
 })
+
+describe('shapes', () => {
+  it.each([
+    ['circle', wobble(arc(120, 118), 4)],
+    ['ellipse', wobble(arc(220, 100), 4)],
+    ['rectangle', wobble(poly([{ x: 300, y: 200 }, { x: 620, y: 206 }, { x: 616, y: 400 }, { x: 298, y: 396 }]), 4)],
+    ['triangle', wobble(poly([{ x: 500, y: 150 }, { x: 680, y: 430 }, { x: 330, y: 420 }]), 4)],
+    ['line', wobble(densify([{ x: 100, y: 100, z: 0, t: 0 }, { x: 500, y: 330, z: 0, t: 0 }]), 2)],
+  ])('cleans up a rough %s', (name, pts) => {
+    expect(recognizeShape(pts)?.name).toBe(name)
+  })
+  it('leaves other drawings alone', () => {
+    expect(recognizeShape(wobble(arc(120, 120, Math.PI), 3))).toBeNull()
+    const spiral = Array.from({ length: 120 }, (_, i) => ({ x: 600 + Math.cos(i / 8) * i, y: 350 + Math.sin(i / 8) * i }))
+    expect(recognizeShape(wobble(spiral, 0))).toBeNull()
+    const star = Array.from({ length: 10 }, (_, i) => {
+      const r = i % 2 ? 60 : 150
+      return { x: 600 + Math.cos(i * 0.628) * r, y: 350 + Math.sin(i * 0.628) * r }
+    })
+    expect(recognizeShape(wobble(poly(star), 0))).toBeNull()
+  })
+})
