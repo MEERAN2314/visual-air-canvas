@@ -95,7 +95,8 @@ Drawings are not saved between visits. Save a picture before closing the tab.
 ## How it fits together
 
 - `src/engine/` runs outside React at the screen's frame rate. `engine.ts` turns hands or the mouse into actions, `tracker.ts` wraps MediaPipe, and `gestures.ts`, `shapes.ts`, `geometry.ts`, `document.ts` and `replay.ts` are plain logic with tests.
-- `src/features/` holds slides, games, voice and handwriting. The models run in `ai.worker.ts` so drawing stays smooth.
+- Superpowers are also in `src/engine/`: `poses.ts` reads hand signs, `powers.ts` runs and paints each power, `fx.ts` has the glows, beams and particles, and `shake.ts` moves the picture.
+- `src/features/` holds slides, guided lessons, games, voice and handwriting. The models run in `ai.worker.ts` so drawing stays smooth.
 - `src/actions.ts` is what buttons, shortcuts and voice all call.
 - `src/ui/` is the React interface, and `src/store.ts` holds shared settings.
 
