@@ -85,3 +85,17 @@ describe('gestures', () => {
     expect(new GestureReader().read(hand('pinch'), 0.5).pen.x).toBeCloseTo(1280 - 545)
   })
 })
+
+describe('smoothing', () => {
+  it('cuts jitter on a still hand', () => {
+    const f = new OneEuro()
+    const out = Array.from({ length: 60 }, (_, i) => f.filter(100 + (i % 2 ? 3 : -3), i * 33)).slice(20)
+    expect(Math.max(...out) - Math.min(...out)).toBeLessThan(2.5)
+  })
+  it('stays close to a fast finger', () => {
+    const f = new OneEuro(2.2, 0.03) // as used by the engine
+    let gap = 0
+    for (let i = 0; i < 30; i++) gap = i * 30 - f.filter(i * 30, i * 33) // 900 units a second
+    expect(gap).toBeLessThan(8)
+  })
+})
