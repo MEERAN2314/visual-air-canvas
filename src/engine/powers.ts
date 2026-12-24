@@ -456,6 +456,43 @@ export class Powers {
     ctx.globalAlpha = 1
   }
 
+  // ---- Claws: three fingers up ----
+
+  private bladeLength(h: Hand, now: number) {
+    return h.size * 1.9 * spring((now - h.since) / 450)
+  }
+
+  private paintClaws(ctx: Ctx, h: Hand, now: number) {
+    const long = this.bladeLength(h, now)
+    const wide = h.size * 0.075
+    ;[[5, 8], [9, 12], [13, 16]].forEach(([base, tip], i) => {
+      const p = h.points[tip]
+      const d = unit(h.points[base], p)
+      const n = { x: -d.y, y: d.x }
+      const curve = (i - 1) * long * 0.05
+      const end = { x: p.x + d.x * long + n.x * curve, y: p.y + d.y * long + n.y * curve }
+      const mid = { x: p.x + d.x * long * 0.5 + n.x * curve * 0.2, y: p.y + d.y * long * 0.5 + n.y * curve * 0.2 }
+      const blade = (k: number) => {
+        ctx.beginPath()
+        ctx.moveTo(p.x - n.x * wide * k, p.y - n.y * wide * k)
+        ctx.quadraticCurveTo(mid.x - n.x * wide * k, mid.y - n.y * wide * k, end.x, end.y)
+        ctx.quadraticCurveTo(mid.x + n.x * wide * k, mid.y + n.y * wide * k, p.x + n.x * wide * k, p.y + n.y * wide * k)
+        ctx.closePath()
+        ctx.fill()
+      }
+      for (const [k, alpha, color] of [[3, 0.12, '#1fe08a'], [1.8, 0.3, '#1fe08a'], [1, 0.75, '#8dffcf'], [0.4, 1, '#ffffff']] as const) {
+        ctx.globalAlpha = alpha
+        ctx.fillStyle = color
+        blade(k)
+      }
+      ctx.globalAlpha = 1
+      // A gleam slides up each blade in turn.
+      const g = ((now / 1100 + i * 0.16) % 1.6) / 1
+      if (g < 1) glow(ctx, '#eafff5', p.x + d.x * long * g, p.y + d.y * long * g, 26 * (1 - g * 0.5), 0.9)
+      glow(ctx, '#1fe08a', p.x, p.y, h.size * 0.45, 0.6)
+    })
+  }
+
 }
 
 /** Fern-like ice cracks growing in from the edges. `at` is how frosty it must be before each appears. */
