@@ -693,6 +693,21 @@ export class Powers {
     }
   }
 
+  // ---- Bullets: flick the pointer finger off the thumb ----
+
+  /** Loaded: energy gathers where finger and thumb touch. */
+  private paintLoaded(ctx: Ctx, h: Hand, now: number) {
+    const p = { x: (h.points[4].x + h.points[8].x) / 2, y: (h.points[4].y + h.points[8].y) / 2 }
+    const k = easeOut((now - h.since) / 500)
+    const throb = 1 + Math.sin(now / 55) * 0.15
+    glow(ctx, '#19b9ff', p.x, p.y, 95 * k * throb, 0.9)
+    glow(ctx, '#ffffff', p.x, p.y, 24 * k * throb, 1)
+    for (let i = 0; i < 3; i++) {
+      const dot = polar(p, now / 130 + (i / 3) * TAU, 36 * k)
+      glow(ctx, '#9ff3ff', dot.x, dot.y, 13, 1)
+    }
+  }
+
 }
 
 /** Fern-like ice cracks growing in from the edges. `at` is how frosty it must be before each appears. */
