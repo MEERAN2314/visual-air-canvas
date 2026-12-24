@@ -56,3 +56,20 @@ export function streak(ctx: Ctx, color: string, x: number, y: number, long: numb
   ctx.drawImage(stamp(color), -long, -wide, long * 2, wide * 2)
   ctx.restore()
 }
+
+/** A line with a wide halo and a hot core. */
+export function beam(ctx: Ctx, color: string, width: number, alpha: number, shape: () => void, core = '#ffffff') {
+  if (alpha <= 0.003 || width <= 0) return
+  ctx.lineCap = ctx.lineJoin = 'round'
+  for (const [w, a, c] of [[7, 0.07, color], [3.6, 0.18, color], [1.9, 0.45, color], [0.9, 0.95, core]] as const) {
+    ctx.strokeStyle = c
+    ctx.lineWidth = width * w
+    ctx.globalAlpha = clamp01(alpha * a)
+    ctx.beginPath()
+    shape()
+    ctx.stroke()
+  }
+  ctx.globalAlpha = 1
+}
+
+export const follow = (ctx: Ctx, pts: Vec[]) => pts.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](p.x, p.y))
