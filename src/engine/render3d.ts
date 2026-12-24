@@ -114,3 +114,16 @@ export function paint3d(ctx: Ctx, items: Item[], v: View, board: string | null, 
   queue.sort((a, b) => b.depth - a.depth).forEach((q) => q.draw())
   ctx.restore()
 }
+
+export function drawFloor(ctx: Ctx, v: View, dark: boolean) {
+  ctx.save()
+  ctx.strokeStyle = dark ? 'rgba(255,255,255,.22)' : 'rgba(22,24,29,.16)'
+  ctx.lineWidth = 1
+  const seg = (a: Vec3, b: Vec3) => path(ctx, [project(a, v), project(b, v)])
+  const c = STAGE_W / 2
+  for (let i = -5; i <= 5; i++) {
+    seg({ x: c + i * 100, y: FLOOR, z: -500 }, { x: c + i * 100, y: FLOOR, z: 500 })
+    seg({ x: c - 500, y: FLOOR, z: i * 100 }, { x: c + 500, y: FLOOR, z: i * 100 })
+  }
+  ctx.restore()
+}
