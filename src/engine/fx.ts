@@ -45,3 +45,14 @@ export function glow(ctx: Ctx, color: string, x: number, y: number, r: number, a
   ctx.drawImage(stamp(color), x - r, y - r, r * 2, r * 2)
   ctx.globalAlpha = 1
 }
+
+/** A glow stretched along a direction: flame tongues, light streaks, lens flares. */
+export function streak(ctx: Ctx, color: string, x: number, y: number, long: number, wide: number, angle: number, alpha = 1) {
+  if (long <= 0 || wide <= 0 || alpha <= 0.003) return
+  ctx.save()
+  ctx.translate(x, y)
+  ctx.rotate(angle)
+  ctx.globalAlpha = clamp01(alpha)
+  ctx.drawImage(stamp(color), -long, -wide, long * 2, wide * 2)
+  ctx.restore()
+}
