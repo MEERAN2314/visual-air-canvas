@@ -6,6 +6,7 @@ import { GestureReader, handDistance, toStage, type HandReading } from './gestur
 import { OneEuro } from './oneEuro'
 import { BOARD, drawFitted, drawItem } from './render'
 import { depthOf, drawDepthCue, drawFloor, paint3d, seeItems } from './render3d'
+import { Powers } from './powers'
 import { buildTimeline, type Timeline } from './replay'
 import { recognizeShape } from './shapes'
 import { solid, type Solid } from './solids'
@@ -97,6 +98,8 @@ export class Engine {
   private last = 0
   private slide: { src: CanvasImageSource; w: number; h: number } | null = null
   private guide: ((ctx: CanvasRenderingContext2D) => void) | null = null
+  private powers: Powers | null = null
+  private lastShake = 0
   private replay: { line: Timeline; start: number; onEnd?: () => void; canvas?: HTMLCanvasElement } | null = null
   private inkDirty = true
   private backDirty = true
@@ -202,6 +205,14 @@ export class Engine {
     this.select([])
     set({ view3d: on, tool: 'draw', spin: false })
     this.inkDirty = this.backDirty = true
+  }
+  setPowers(on: boolean) {
+    this.settle()
+    this.select([])
+    this.powers = on ? new Powers(this.el.video) : null
+    this.ctx.fx.clearRect(0, 0, STAGE_W, STAGE_H)
+    this.el.world.style.transform = ''
+    set({ powers: on, activePowers: '' })
   }
   setView(view: View) {
     this.view = {
@@ -650,6 +661,12 @@ export class Engine {
     if (this.backDirty) this.paintBack()
     if (this.inkDirty) this.paintInk(now)
     if (this.replay?.canvas) this.paintRecording()
+    if (this.powers) {
+      const dt = Math.min((now - this.lastShake) / 1000, 0.05)
+      set({ activePowers: this.powers.paint(this.ctx.fx, now).join(' ') })
+      this.el.world.style.transform = this.powers.shaker.step(dt)
+    }
+    this.lastShake = now
     this.paintTop(now)
   }
 
