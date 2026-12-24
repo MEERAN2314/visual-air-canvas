@@ -302,4 +302,41 @@ export class Powers {
     }
   }
 
+  // ---- Ice: two fingers up ----
+
+  private paintIce(ctx: Ctx, h: Hand, now: number, dt: number) {
+    const [a, b] = [h.points[8], h.points[12]]
+    const from = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+    const d = unit({ x: (h.points[5].x + h.points[9].x) / 2, y: (h.points[5].y + h.points[9].y) / 2 }, from)
+    const angle = Math.atan2(d.y, d.x)
+    const puff = 1 + Math.sin(now / 120) * 0.1
+    for (let i = 1; i <= 4; i++) {
+      const m = polar(from, angle, i * 95)
+      streak(ctx, '#5fc8f5', m.x, m.y, 150 * puff, 34 + i * 26, angle, 0.26 - i * 0.045)
+    }
+    for (const p of [a, b]) {
+      glow(ctx, '#7fdcff', p.x, p.y, 95 * puff, 0.8)
+      glow(ctx, '#ffffff', p.x, p.y, 22, 0.9)
+      // A six-armed crystal turns on each fingertip.
+      const r = 40 * spring((now - h.since) / 500)
+      beam(ctx, '#7fdcff', 1.7, 0.9, () => {
+        for (let i = 0; i < 6; i++) {
+          const arm = now / 1300 + (i / 6) * TAU
+          follow(ctx, [p, polar(p, arm, r)])
+          const knot = polar(p, arm, r * 0.6)
+          for (const s of [-0.8, 0.8]) follow(ctx, [knot, polar(knot, arm + s, r * 0.32)])
+        }
+      })
+    }
+    for (let i = this.sparks.count(170, dt); i > 0; i--) {
+      const t = angle + rand(-0.4, 0.4)
+      const v = rand(320, 1050)
+      const shard = Math.random() < 0.55
+      this.sparks.add(shard ? 'shard' : 'spark', from, { x: Math.cos(t) * v, y: Math.sin(t) * v }, now, rand(600, 1500), shard ? rand(8, 26) : rand(4, 10), '#bdefff')
+    }
+    for (let i = this.sparks.count(26, dt); i > 0; i--) {
+      this.sparks.add('snow', { x: rand(0, STAGE_W), y: rand(-20, STAGE_H * 0.6) }, { x: rand(-30, 30), y: rand(30, 110) }, now, rand(1800, 3600), rand(5, 12), '#e6f8ff')
+    }
+  }
+
 }
