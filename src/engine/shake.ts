@@ -21,4 +21,9 @@ export class Shaker {
     this.turn.v += turn
     this.zoom.v += zoom
   }
+
+  /** `size` in stage units. The strongest rumble asked for in a frame wins. */
+  rumble(size: number, hz: number, ax = 1, ay = 1) {
+    if (size > this.want.size) this.want = { size, hz, ax, ay }
+  }
 }
