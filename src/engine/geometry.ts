@@ -62,3 +62,30 @@ export function hitTest(items: Item[], p: Vec, reach = 18): Item | null {
   }
   return null
 }
+
+export type Similarity = { scale: number; angle: number; from: Vec; to: Vec }
+
+/** Scale and rotate around `from`, then move `from` to `to`. */
+export function transformItem(it: Item, { scale, angle, from, to }: Similarity): Item {
+  const c = Math.cos(angle) * scale
+  const s = Math.sin(angle) * scale
+  const map = (p: Vec) => ({
+    x: to.x + (p.x - from.x) * c - (p.y - from.y) * s,
+    y: to.y + (p.x - from.x) * s + (p.y - from.y) * c,
+  })
+  return it.kind === 'text'
+    ? { ...it, ...map(it), size: it.size * scale, rotation: it.rotation + angle }
+    : { ...it, size: it.size * scale, points: it.points.map((p) => ({ ...p, ...map(p), z: p.z * scale })) }
+}
+
+/** The move + scale + rotate that carries finger pair a1,b1 onto a2,b2. */
+export function twoPointSimilarity(a1: Vec, b1: Vec, a2: Vec, b2: Vec): Similarity {
+  const mid = (a: Vec, b: Vec) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
+  const ang = (a: Vec, b: Vec) => Math.atan2(b.y - a.y, b.x - a.x)
+  return {
+    scale: Math.max(0.1, Math.min(10, dist(a2, b2) / Math.max(dist(a1, b1), 1))),
+    angle: ang(a2, b2) - ang(a1, b1),
+    from: mid(a1, b1),
+    to: mid(a2, b2),
+  }
+}
