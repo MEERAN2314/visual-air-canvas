@@ -761,6 +761,7 @@ export class Engine {
   }
 
   private paintHand(ctx: CanvasRenderingContext2D, h: Hand, now: number) {
+    if (this.powers && !h.hover) return
     const r = h.reading!
     const isMain = h === this.main
     ctx.save()
