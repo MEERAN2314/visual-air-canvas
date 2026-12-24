@@ -103,3 +103,21 @@ export function smooth(points: Point[], passes = 4): Point[] {
   }
   return out
 }
+
+/** Adds points so no gap is longer than `step`; lets the eraser cut long straight edges. */
+export function densify(points: Point[], step = 8): Point[] {
+  const out: Point[] = []
+  points.forEach((p, i) => {
+    const a = points[i - 1]
+    if (a) {
+      const k = Math.ceil(Math.hypot(p.x - a.x, p.y - a.y, p.z - a.z) / step)
+      for (let j = 1; j < k; j++) {
+        const f = j / k
+        const mix = (u: number, v: number) => u + (v - u) * f
+        out.push({ x: mix(a.x, p.x), y: mix(a.y, p.y), z: mix(a.z, p.z), t: mix(a.t, p.t) })
+      }
+    }
+    out.push(p)
+  })
+  return out
+}
