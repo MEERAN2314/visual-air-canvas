@@ -631,6 +631,68 @@ export class Powers {
     }
   }
 
+  private paintWave(ctx: Ctx, w: Wave, power: number, now: number, dt: number) {
+    const c = this.kameAt
+    const age = (now - w.born) / 1000
+    const hum = 1 + Math.sin(now / 24) * 0.08
+    if (!w.dir) {
+      // Straight at the camera: the light swells and rings rush outwards past the viewer.
+      const open = easeOut(age * 2.4)
+      glow(ctx, '#1f6bff', c.x, c.y, (300 + 900 * open) * hum, 0.8 * power)
+      glow(ctx, '#45c4ff', c.x, c.y, (160 + 520 * open) * hum, 0.75 * power)
+      glow(ctx, '#ffffff', c.x, c.y, (90 + (this.calm ? 90 : 240) * open) * hum, 0.95 * power)
+      this.rays(ctx, c, '#a8ecff', 40, 500 + 900 * open, 0.55 * power, Math.floor(now / 60))
+      for (let i = 0; i < 6; i++) {
+        const t = (now / 620 + i / 6) % 1
+        beam(ctx, '#8fe3ff', 3 + 15 * t, (1 - t) * 0.8 * power * open, () => ctx.arc(c.x, c.y, 60 + t * t * 950, 0, TAU))
+      }
+      for (let i = this.sparks.count(240, dt); i > 0; i--) {
+        const a = rand(0, TAU)
+        const v = rand(700, 2000)
+        this.sparks.add('spark', polar(c, a, 70), { x: Math.cos(a) * v, y: Math.sin(a) * v }, now, rand(300, 700), rand(7, 17), '#9fe6ff')
+      }
+      return
+    }
+    const d = w.dir
+    const n = { x: -d.y, y: d.x }
+    const long = 1700 * easeOut(age * 3)
+    const at = (along: number, off = 0) => ({ x: c.x + d.x * along + n.x * off, y: c.y + d.y * along + n.y * off })
+    // Rippling edges, wider the farther it travels.
+    const half = (along: number, k: number) =>
+      (44 + along * 0.075 + Math.sin(along / 42 - now / 38) * 7 + Math.sin(along / 17 - now / 21) * 4) * k * power * hum * Math.min(1, 0.45 + along / 160)
+    for (const [k, alpha, color] of [[2.6, 0.16, '#1f6bff'], [1.75, 0.3, '#2f8bff'], [1.15, 0.6, '#6fd0ff'], [0.68, 0.95, '#ffffff']] as const) {
+      const steps = Array.from({ length: Math.ceil(long / 24) + 1 }, (_, i) => Math.min(i * 24, long))
+      ctx.globalAlpha = alpha * power
+      ctx.fillStyle = color
+      ctx.beginPath()
+      follow(ctx, [...steps.map((s) => at(s, half(s, k))), ...steps.reverse().map((s) => at(s, -half(s, k)))])
+      ctx.closePath()
+      ctx.fill()
+    }
+    ctx.globalAlpha = 1
+    const head = at(long)
+    glow(ctx, '#6fd0ff', head.x, head.y, 420 * power, 0.9)
+    // Rings slide along the beam, and lightning crawls over it.
+    const angle = Math.atan2(d.y, d.x)
+    for (let i = 0; i < 5; i++) {
+      const along = ((now / 480 + i / 5) % 1) * long
+      const p = at(along)
+      beam(ctx, '#8fe3ff', 3, 0.7 * power, () => ctx.ellipse(p.x, p.y, 16 + along * 0.03, Math.max(half(along, 2), 1), angle, 0, TAU))
+    }
+    for (let i = 0; i < 3; i++) {
+      const s = rand(0, Math.max(long - 260, 1))
+      const side = Math.random() < 0.5 ? -1 : 1
+      const arc = bolt(at(s, half(s, 1.2) * side), at(s + rand(140, 260), half(s, 1.8) * side), 0.22)
+      beam(ctx, '#4fb4ff', 1.8, 0.85 * power, () => follow(ctx, arc))
+    }
+    for (let i = this.sparks.count(280, dt); i > 0; i--) {
+      const s = rand(0, long)
+      const v = rand(600, 1700)
+      const out = rand(-260, 260)
+      this.sparks.add('spark', at(s, rand(-60, 60)), { x: d.x * v + n.x * out, y: d.y * v + n.y * out }, now, rand(250, 650), rand(6, 14), '#9fe6ff')
+    }
+  }
+
 }
 
 /** Fern-like ice cracks growing in from the edges. `at` is how frosty it must be before each appears. */
