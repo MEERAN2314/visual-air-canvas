@@ -52,6 +52,8 @@ Press the lightning button with the camera on. Drawing pauses, and hand signs be
 | Hold both hands together to charge, then push forwards or sideways | Kamehameha |
 | Touch pointer finger to thumb, then flick it out | Energy bullets that crack the screen |
 
+If your system is set to reduce motion, the shaking is off and flashes are smaller.
+
 ## Features
 
 - Five brushes, eight colours, undo and redo, PNG export
