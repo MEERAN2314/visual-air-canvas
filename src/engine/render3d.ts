@@ -42,3 +42,52 @@ function path(ctx: Ctx, p: Vec[], dx = 0, dy = 0) {
   if (p.length === 1) ctx.lineTo(p[0].x + dx + 0.01, p[0].y + dy)
   ctx.stroke()
 }
+
+/** Cuts a stroke into short lit tube pieces that can be sorted against every other stroke. */
+function tube(ctx: Ctx, s: Stroke, haze: Rgb | null, out: { depth: number; draw: () => void }[]) {
+  const pts = s.points
+  let along = 0
+  for (let i = 0; i < Math.max(pts.length - 1, 1); i += CHUNK) {
+    // One segment of overlap hides the seams between pieces.
+    const piece = pts.slice(Math.max(i - 1, 0), i + CHUNK + 1)
+    const mid = piece[piece.length >> 1]
+    for (let j = 1; j < piece.length; j++) along += Math.hypot(piece[j].x - piece[j - 1].x, piece[j].y - piece[j - 1].y)
+    let color = s.brush === 'rainbow' ? hue((along * 0.6) % 360) : rgb(s.color)
+    // Far things fade towards the board, which reads as distance.
+    if (haze) color = mix(color, haze, Math.max(0, Math.min(0.55, mid.z / 900)))
+    const width = Math.max(s.size * (mid.w ?? 1), 0.6)
+    // Light comes from the top left. Shift highlights sideways only: a shift along the line
+    // would leave a dark sliver at the end of every piece.
+    const a = piece[0]
+    const b = piece[piece.length - 1]
+    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1
+    const n = { x: (a.y - b.y) / len, y: (b.x - a.x) / len }
+    const lit = -(n.x + n.y)
+    const first = i === 0
+    const last = i + CHUNK >= pts.length - 1
+    out.push({
+      depth: mid.z,
+      draw: () => {
+        ctx.lineJoin = 'round'
+        const layers: [Rgb, number, number][] = [
+          [mix(color, [0, 0, 0], 0.32), 1, 0],
+          [color, 0.74, 0.07],
+          [mix(color, [255, 255, 255], 0.5), 0.24, 0.17],
+        ]
+        for (const [c, k, shift] of layers) {
+          ctx.strokeStyle = ctx.fillStyle = css(c)
+          ctx.lineWidth = width * k
+          ctx.lineCap = pts.length === 1 ? 'round' : 'butt'
+          const [dx, dy] = [n.x * lit * width * shift, n.y * lit * width * shift]
+          path(ctx, piece, dx, dy)
+          for (const end of [first && piece[0], last && piece[piece.length - 1]]) {
+            if (!end) continue
+            ctx.beginPath()
+            ctx.arc(end.x + dx, end.y + dy, (width * k) / 2, 0, 7)
+            ctx.fill()
+          }
+        }
+      },
+    })
+  }
+}
