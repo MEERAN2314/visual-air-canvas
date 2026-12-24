@@ -37,6 +37,9 @@ export type State = {
   hands: number
   view3d: boolean
   spin: boolean
+  powers: boolean
+  /** Powers in use right now, space separated. */
+  activePowers: string
   lesson: { id: LessonId; step: number; praise: boolean } | null
   replaying: boolean
   recording: boolean
@@ -74,6 +77,8 @@ export const useStore = create<State>(() => ({
   hands: 0,
   view3d: false,
   spin: false,
+  powers: false,
+  activePowers: '',
   lesson: null,
   replaying: false,
   recording: false,
