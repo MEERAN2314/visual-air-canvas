@@ -114,6 +114,23 @@ export class Powers {
     })
   }
 
+  private change(h: Hand, pose: Pose, now: number) {
+    if (pose === h.pose) return
+    if (h.pose === 'fist') h.fistEnded = now
+    else if (pose === 'fist' && now - h.fistEnded > 600) h.charge = 0
+    if (pose === 'palm' && now - h.fistEnded < 600 && h.charge > 0.3) this.blast(h, now)
+    if (pose === 'claws') this.sparks.burst(h.points[12], 24, 100, 600, now, ['#7dffc4'], 8)
+    h.pose = pose
+    h.since = now
+    if (now - h.shotAt < QUIET_MS) return
+    // Each power arrives with its own knock.
+    if (pose === 'palm') this.shaker.kick(0, 260, 0, 0.5)
+    else if (pose === 'fist') this.shaker.kick(0, -240, 0, 0.3)
+    else if (pose === 'claws') this.shaker.kick(-h.aim.x * 380, -h.aim.y * 380, 0.25)
+    else if (pose === 'ice') this.shaker.kick(-h.aim.x * 220, -h.aim.y * 220, 0, 0.2)
+    else if (pose === 'thumb') this.shaker.kick(0, -620, 0, 1.1)
+  }
+
   // ---- Fire: a closed fist ----
 
   private paintFire(ctx: Ctx, h: Hand, now: number, dt: number) {
