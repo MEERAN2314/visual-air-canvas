@@ -73,3 +73,20 @@ export function beam(ctx: Ctx, color: string, width: number, alpha: number, shap
 }
 
 export const follow = (ctx: Ctx, pts: Vec[]) => pts.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](p.x, p.y))
+
+/** Jagged path between two points: repeatedly pushes midpoints sideways. */
+export function bolt(a: Vec, b: Vec, rough = 0.16): Vec[] {
+  let pts = [a, b]
+  let push = dist(a, b) * rough
+  while (push > 3) {
+    pts = pts.flatMap((p, i) => {
+      const q = pts[i + 1]
+      if (!q) return [p]
+      const n = unit(p, q)
+      const o = rand(-push, push)
+      return [p, { x: (p.x + q.x) / 2 - n.y * o, y: (p.y + q.y) / 2 + n.x * o }]
+    })
+    push *= 0.52
+  }
+  return pts
+}
