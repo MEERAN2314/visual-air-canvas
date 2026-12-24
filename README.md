@@ -32,7 +32,21 @@ The pen follows the tip of your pointer finger. If you'd rather not pinch, choos
 
 A short guide appears the first time you start and the first time you open 3D. Replay either from the **?** button.
 
-The mouse does everything too. Shortcuts: `D` draw, `E` erase, `V` select, `T` turn (3D), `[` `]` size, `Cmd/Ctrl+Z` undo, `Cmd/Ctrl+S` save, arrow keys change slide.
+The mouse can draw and use every tool too. Only superpowers need the camera.
+
+## Keyboard shortcuts
+
+| Key | Action |
+|---|---|
+| `D` / `E` / `V` | Draw / erase / select |
+| `T` | Turn the view (3D) |
+| `[` / `]` | Smaller / bigger brush |
+| `Cmd/Ctrl+Z` | Undo |
+| `Cmd/Ctrl+Shift+Z` or `Cmd/Ctrl+Y` | Redo |
+| `Cmd/Ctrl+S` | Save a picture |
+| `Delete` or `Backspace` | Delete what's selected |
+| Left / right arrow | Change slide |
+| `Esc` | Stop a replay, leave superpowers or close a panel |
 
 ## Superpowers
 
