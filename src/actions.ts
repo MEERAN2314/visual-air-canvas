@@ -153,3 +153,37 @@ export async function convertHandwriting() {
     set({ busy: '' })
   }
 }
+
+// ---- Voice ----
+
+let stopListening: (() => void) | null = null
+
+export async function toggleVoice() {
+  if (get().voice === 'loading') return
+  if (stopListening) {
+    stopListening()
+    stopListening = null
+    return set({ voice: 'off', heard: '' })
+  }
+  set({ voice: 'loading' })
+  try {
+    stopListening = await startVoice((text) => {
+      if (!stopListening) return
+      const commands = parseCommands(text)
+      set({ heard: text })
+      if (commands.length) {
+        commands.forEach(runCommand)
+        notify(`Heard “${text.replace(/[.!?]+$/, '')}”`)
+      }
+    })
+    set({ voice: 'on' })
+  } catch (e) {
+    console.error(e)
+    set({ voice: 'off' })
+    notify(
+      e instanceof DOMException
+        ? 'The microphone is blocked or missing. Allow it from the address bar, then try again.'
+        : 'The speech model could not load. Run "npm run setup", then try again.',
+    )
+  }
+}
