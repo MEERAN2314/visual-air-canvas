@@ -38,6 +38,8 @@ export function ToolTray() {
       <Key label="Undo" icon={Undo2} disabled={!canUndo} onClick={() => edit('undo')} />
       <Key label="Redo" icon={Redo2} disabled={!canRedo} onClick={() => edit('redo')} />
       <Key label="Clear all" icon={Trash2} disabled={empty} onClick={() => edit('clear')} />
+      <Gap />
+      <Key label="Save picture" icon={Download} onClick={() => void getEngine().savePng()} />
     </div>
   )
 }
