@@ -728,6 +728,35 @@ export class Powers {
     })
   }
 
+  /** A bullet reaches the glass: punch a hole and crack it. */
+  private hit(s: Shot, now: number) {
+    const r = rand(13, 21)
+    const n = Math.floor(rand(9, 14))
+    const cracks = Array.from({ length: n }, (_, i) => {
+      let a = (i / n) * TAU + rand(-0.2, 0.2)
+      let p = polar({ x: 0, y: 0 }, a, r * 0.9)
+      const pts = [p]
+      const steps = Math.floor(rand(3, 6))
+      const step = (r * rand(2, 6.5)) / steps
+      for (let j = 0; j < steps; j++) {
+        a += rand(-0.32, 0.32)
+        p = polar(p, a, step)
+        pts.push(p)
+      }
+      return pts
+    })
+    this.holes.push({ ...s.to, r, born: now, seed: rand(0, 1000), cracks })
+    if (this.holes.length > 24) this.holes.shift()
+    this.sparks.burst(s.to, 26, 150, 950, now, ['#ffffff', '#6fe0ff'], 9)
+    for (let i = 0; i < 12; i++) {
+      const a = rand(0, TAU)
+      const v = rand(120, 620)
+      this.sparks.add('shard', s.to, { x: Math.cos(a) * v, y: Math.sin(a) * v - 120 }, now, rand(500, 1100), rand(5, 15), '#dff6ff')
+    }
+    const d = unit(s.from, s.to)
+    this.shaker.kick(d.x * 520, d.y * 520, rand(-0.3, 0.3), 0.9)
+  }
+
 }
 
 /** Fern-like ice cracks growing in from the edges. `at` is how frosty it must be before each appears. */
