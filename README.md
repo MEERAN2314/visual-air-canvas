@@ -8,6 +8,19 @@ Draw in the air with your hand. A webcam tracks your fingers and the app turns a
   <img src="docs/images/demo.webp" width="720" alt="Demo: hand signs set off fire, a shockwave, lightning, a laser, ice, claws, an aura, a Kamehameha and bullets">
 </p>
 
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/images/start.webp" alt="Start screen with Start camera and Use a mouse buttons"><br><b>Start screen</b></td>
+    <td width="50%" align="center"><img src="docs/images/drawing.webp" alt="A house, sun and rainbow drawn on the blackboard"><br><b>Drawing on the blackboard</b></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/images/3d.webp" alt="A cube, a spiral and a ball drawn in 3D"><br><b>3D drawing</b></td>
+    <td width="50%" align="center"><img src="docs/images/letters.webp" alt="Colouring in the letter A"><br><b>Letter tracing</b></td>
+  </tr>
+</table>
+
 ## Run it
 
 You need Node 22 or newer, and internet for the first two commands only.
