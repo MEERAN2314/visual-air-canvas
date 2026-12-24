@@ -258,4 +258,48 @@ export class Powers {
     }
   }
 
+  // ---- Laser: finger gun, thumb out and pointer finger straight ----
+
+  private paintLaser(ctx: Ctx, h: Hand, now: number, dt: number) {
+    const tip = h.points[8]
+    const d = unit(h.points[5], tip)
+    const age = (now - h.since) / 1000
+    // Recoil on the frame the beam breaks out.
+    if (age >= 0.4 && age - dt < 0.4) this.shaker.kick(-d.x * 900, -d.y * 900, d.x * 0.2, 0.8)
+    if (age < 0.4) {
+      // Charging: light is drawn in before the beam fires.
+      const k = age / 0.4
+      glow(ctx, '#ff2d55', tip.x, tip.y, 130 * k, 0.8)
+      glow(ctx, '#ffffff', tip.x, tip.y, 34 * k, 1)
+      beam(ctx, '#ff4d73', 2, k, () => ctx.arc(tip.x, tip.y, 95 * (1 - k) + 8, 0, TAU))
+      return
+    }
+    // Reach the nearest edge of the picture along the pointing direction.
+    const toEdge = (p: number, v: number, max: number) => (v > 0.001 ? (max - p) / v : v < -0.001 ? -p / v : Infinity)
+    const reach = Math.max(0, Math.min(toEdge(tip.x, d.x, STAGE_W), toEdge(tip.y, d.y, STAGE_H), 1600))
+    const end = { x: tip.x + d.x * reach * easeOut((age - 0.4) * 7), y: tip.y + d.y * reach * easeOut((age - 0.4) * 7) }
+    const hum = 1 + Math.sin(now / 22) * 0.12
+    beam(ctx, '#ff2d55', 9 * hum, 1, () => follow(ctx, [tip, end]), '#fff0f3')
+    // A coil of light winds around the beam.
+    const n = { x: -d.y, y: d.x }
+    for (const side of [0, Math.PI]) {
+      const coil = Array.from({ length: Math.floor(dist(tip, end) / 9) + 2 }, (_, i) => {
+        const along = Math.min(i * 9, dist(tip, end))
+        const off = Math.sin(along / 34 - now / 45 + side) * 17 * Math.min(along / 80, 1)
+        return { x: tip.x + d.x * along + n.x * off, y: tip.y + d.y * along + n.y * off }
+      })
+      beam(ctx, '#ff7a96', 1.5, 0.75, () => follow(ctx, coil))
+    }
+    glow(ctx, '#ff2d55', tip.x, tip.y, 120 * hum, 0.8)
+    glow(ctx, '#ffffff', tip.x, tip.y, 38, 1)
+    glow(ctx, '#ff2d55', end.x, end.y, 250 * hum, 0.85)
+    glow(ctx, '#ffffff', end.x, end.y, 72 * hum, 1)
+    streak(ctx, '#ff8aa3', end.x, end.y, 330 * hum, 14, 0, 0.7)
+    for (let i = this.sparks.count(200, dt); i > 0; i--) {
+      const a = Math.atan2(-d.y, -d.x) + rand(-1.3, 1.3)
+      const v = rand(200, 1000)
+      this.sparks.add('spark', end, { x: Math.cos(a) * v, y: Math.sin(a) * v }, now, rand(250, 750), rand(5, 13), i % 2 ? '#ff5a78' : '#ffc27a')
+    }
+  }
+
 }
