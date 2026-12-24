@@ -88,7 +88,7 @@ If your system is set to reduce motion, the shaking is off and flashes are small
 - Replay, with export to video
 - 3D drawing with shaded lines, shadows, ready-made solids and a depth gauge. With a mouse, scroll for depth and right-drag to turn
 - Games: guess my drawing, and letter tracing
-- Voice commands (English)
+- Voice commands (English): colours and brushes by name, "draw", "eraser", "select", "undo", "redo", "clear", "save", "replay", "bigger", "smaller", "next", "previous", "camera", "whiteboard" and "blackboard"
 
 Drawings are not saved between visits. Save a picture before closing the tab.
 
