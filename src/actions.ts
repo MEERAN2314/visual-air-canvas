@@ -223,6 +223,7 @@ let guide: LetterGuide | null = null
 
 function enterGame() {
   endLesson()
+  if (get().powers) stopPowers()
   clearInterval(ticking)
   engine.stopReplay()
   if (get().view3d) engine.set3d(false)
