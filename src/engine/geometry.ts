@@ -1,0 +1,64 @@
+import { dist, newId, type Box, type Item, type Point, type Stroke, type TextItem, type Vec } from './types'
+
+/** Rough glyph width; good enough for selection boxes and hit tests. */
+export const textBox = (t: TextItem): { w: number; h: number } => ({
+  w: Math.max(...t.text.split('\n').map((l) => l.length), 1) * t.size * 0.55,
+  h: t.text.split('\n').length * t.size * 1.2,
+})
+
+const corners = (t: TextItem): Vec[] => {
+  const { w, h } = textBox(t)
+  const c = Math.cos(t.rotation)
+  const s = Math.sin(t.rotation)
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => {
+    const px = (i * w) / 2
+    const py = (j * h) / 2
+    return { x: t.x + px * c - py * s, y: t.y + px * s + py * c }
+  })
+}
+
+export function bounds(items: Item[]): Box | null {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
+  for (const it of items) {
+    const pad = it.kind === 'stroke' ? it.size / 2 : 0
+    for (const p of it.kind === 'stroke' ? it.points : corners(it)) {
+      x0 = Math.min(x0, p.x - pad)
+      y0 = Math.min(y0, p.y - pad)
+      x1 = Math.max(x1, p.x + pad)
+      y1 = Math.max(y1, p.y + pad)
+    }
+  }
+  return x0 === Infinity ? null : { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }
+}
+
+export const inBox = (p: Vec, b: Box, pad = 0) =>
+  p.x >= b.x - pad && p.x <= b.x + b.w + pad && p.y >= b.y - pad && p.y <= b.y + b.h + pad
+
+export function distToSegment(p: Vec, a: Vec, b: Vec) {
+  const dx = b.x - a.x
+  const dy = b.y - a.y
+  const len2 = dx * dx + dy * dy
+  const t = len2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2)) : 0
+  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy)
+}
+
+/** Topmost item within reach of the point, if any. */
+export function hitTest(items: Item[], p: Vec, reach = 18): Item | null {
+  for (let i = items.length - 1; i >= 0; i--) {
+    const it = items[i]
+    if (it.kind === 'text') {
+      const { w, h } = textBox(it)
+      const c = Math.cos(-it.rotation)
+      const s = Math.sin(-it.rotation)
+      const dx = p.x - it.x
+      const dy = p.y - it.y
+      if (Math.abs(dx * c - dy * s) < w / 2 + 6 && Math.abs(dx * s + dy * c) < h / 2 + 6) return it
+      continue
+    }
+    const r = it.size / 2 + reach
+    const pts = it.points
+    if (pts.length === 1 ? dist(p, pts[0]) < r : pts.some((q, j) => j > 0 && distToSegment(p, pts[j - 1], q) < r))
+      return it
+  }
+  return null
+}
