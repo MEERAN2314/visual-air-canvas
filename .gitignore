@@ -1,0 +1,7 @@
+node_modules
+dist
+.DS_Store
+*.local
+# Fetched or copied by `npm run setup`
+public/models
+public/wasm
