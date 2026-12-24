@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from 'react'
-import { convertHandwriting, getEngine, openSlides, playGuess, playTrace, setBackground, toggleVoice } from '../actions'
+import { convertHandwriting, getEngine, openSlides, playGuess, playTrace, setBackground, stopPowers, toggleVoice } from '../actions'
 import type { Background } from '../engine/types'
 import { endLesson, offerLesson, startLesson } from '../features/lessons'
 import { set, useStore, type State } from '../store'
@@ -80,7 +80,7 @@ function SlidesPanel() {
 function ReplayPanel() {
   const { empty, replaying } = useStore()
   const [speed, setSpeed] = useState(2)
-  const play = (record: boolean) => { getEngine().startReplay(speed, record); set({ panel: null }) }
+  const play = (record: boolean) => { if (useStore.getState().powers) stopPowers(); getEngine().startReplay(speed, record); set({ panel: null }) }
   return (
     <>
       <Note>Watch your drawing appear stroke by stroke.</Note>
