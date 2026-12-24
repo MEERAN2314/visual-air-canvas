@@ -48,3 +48,27 @@ export function handDistance(l: Landmark[], world?: Landmark[]) {
   }
   return (FOCAL * spread(PALM.map((i) => world[i]))) / (spread(PALM.map((i) => toStage(l[i]))) || 1)
 }
+
+export const toStage = (l: Landmark): Vec => ({ x: (1 - l.x) * STAGE_W, y: l.y * STAGE_H })
+
+const d3 = (a: Landmark, b: Landmark) =>
+  Math.hypot((a.x - b.x) * STAGE_W, (a.y - b.y) * STAGE_H, (a.z - b.z) * STAGE_W)
+
+/** Thumb-to-index gap relative to palm length, so it doesn't depend on distance to the camera. */
+export const pinchRatio = (l: Landmark[]) => d3(l[4], l[8]) / (d3(l[0], l[9]) || 1)
+
+/** sensitivity 0..1: higher means the fingers don't need to be as close to count as a pinch. */
+const pinchStart = (sensitivity: number) => 0.16 + sensitivity * 0.24
+
+export const isFist = (l: Landmark[]) =>
+  FINGERS.every(([, pip, tip]) => d3(l[tip], l[0]) < d3(l[pip], l[0])) &&
+  d3(l[8], l[5]) < 0.65 * d3(l[0], l[9])
+
+export const isAim = (l: Landmark[]) => {
+  const reach = FINGERS.map(([, pip, tip]) => d3(l[tip], l[0]) / d3(l[pip], l[0]))
+  return reach[0] > 1.15 && reach.slice(1).every((r) => r < 1.05)
+}
+
+export const isPalm = (l: Landmark[]) =>
+  FINGERS.every(([, pip, tip]) => d3(l[tip], l[0]) > 1.18 * d3(l[pip], l[0])) &&
+  d3(l[4], l[5]) > 0.42 * d3(l[0], l[9])
