@@ -76,6 +76,44 @@ export class Powers {
 
   constructor(private video: HTMLVideoElement) {}
 
+  // ---- Reading hands ----
+
+  /** Feed new camera results. `null` means that hand is busy, for example pressing a button. */
+  see(found: (Landmark[] | null)[], now: number) {
+    this.hands.forEach((h, i) => {
+      const l = found[i]
+      if (!l) return
+      const fresh = now - h.seen > LOST_MS || !h.points.length
+      const gap = Math.max((now - h.seen) / 1000, 0.01)
+      if (fresh) {
+        h.reader = new PoseReader()
+        h.loadedAt = -1e9
+      }
+      h.seen = now
+      const old = h.points
+      const pts = l.map(toStage)
+      // Light smoothing: effects are big and glowing, so they need calm more than precision.
+      h.points = fresh ? pts : pts.map((p, j) => ({ x: old[j].x + (p.x - old[j].x) * 0.65, y: old[j].y + (p.y - old[j].y) * 0.65 }))
+      const p = h.points
+      const palm = { x: (p[0].x + p[5].x + p[9].x + p[17].x) / 4, y: (p[0].y + p[5].y + p[9].y + p[17].y) / 4 }
+      h.speed = fresh ? { x: 0, y: 0 } : { x: (palm.x - h.palm.x) / gap, y: (palm.y - h.palm.y) / gap }
+      h.palm = palm
+      h.size = Math.max(dist(p[0], p[9]), dist(p[5], p[17]) * 1.2, 40)
+      h.turn = Math.max(0.4, Math.min(1, dist(p[5], p[17]) / (0.62 * h.size)))
+      h.aim = unit(p[0], p[9])
+      this.change(h, h.reader.read(l), now)
+      if (h.pose === 'claws' && !fresh && Math.hypot(h.speed.x, h.speed.y) > 900) {
+        this.shaker.kick(h.speed.x * 0.12, h.speed.y * 0.12, Math.sign(h.speed.x) * 0.12)
+        for (const tip of [8, 12, 16]) {
+          const reach = this.bladeLength(h, now)
+          const at = (q: Vec[]) => ({ x: q[tip].x + h.aim.x * reach * 0.8, y: q[tip].y + h.aim.y * reach * 0.8 })
+          this.slashes.push({ a: at(old), b: at(p), born: now })
+        }
+      }
+      this.watchFlick(h, l, now)
+    })
+  }
+
   // ---- Fire: a closed fist ----
 
   private paintFire(ctx: Ctx, h: Hand, now: number, dt: number) {
