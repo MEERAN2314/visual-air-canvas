@@ -114,3 +114,29 @@ export function ColorTray() {
     </div>
   )
 }
+
+const MENU: { id: Exclude<Panel, null>; label: string; icon: LucideIcon }[] = [
+  { id: 'background', label: 'Background', icon: Image },
+  { id: 'slides', label: 'Slides', icon: Presentation },
+  { id: 'replay', label: 'Replay', icon: Play },
+  { id: 'depth', label: '3D drawing', icon: Box },
+  { id: 'games', label: 'Games', icon: Gamepad2 },
+  { id: 'voice', label: 'Voice commands', icon: Mic },
+  { id: 'settings', label: 'Settings', icon: Settings },
+  { id: 'help', label: 'How to use', icon: CircleHelp },
+]
+export function MenuTray() {
+  const panel = useStore((s) => s.panel)
+  return (
+    <div data-ui className="tray right-[1.4cqw] top-1/2 -translate-y-1/2 flex-col" role="toolbar" aria-label="More">
+      <Key label="Save picture" icon={Download} onClick={() => void getEngine().savePng()} />
+      <Gap />
+      {MENU.map((m) => (
+        <Key
+          key={m.id} label={m.label} icon={m.icon} expanded={panel === m.id}
+          onClick={() => set({ panel: get().panel === m.id ? null : m.id })}
+        />
+      ))}
+    </div>
+  )
+}
