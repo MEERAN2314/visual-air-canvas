@@ -30,3 +30,17 @@ export function readPose(l: Landmark[]): Pose {
   if (isAim(l)) return out ? 'gun' : 'point'
   return 'none'
 }
+
+/** Changes only after a sign holds for a few camera frames, so effects don't flicker. */
+export class PoseReader {
+  pose: Pose = 'none'
+  private next: Pose = 'none'
+  private frames = 0
+  read(l: Landmark[]): Pose {
+    const p = readPose(l)
+    this.frames = p === this.next ? this.frames + 1 : 1
+    this.next = p
+    if (this.frames >= 3) this.pose = p
+    return this.pose
+  }
+}
