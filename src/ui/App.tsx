@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { attachEngine, edit, getEngine, goToSlide, stepSize } from '../actions'
+import { attachEngine, edit, getEngine, goToSlide, stepSize, stopPowers } from '../actions'
 import { Engine } from '../engine/engine'
 import { get, set, useStore } from '../store'
 import { GameBar } from './GameBar'
@@ -89,6 +89,10 @@ function onKey(e: KeyboardEvent) {
   else if (key === ']') stepSize(1)
   else if (key === 'arrowright') void goToSlide(1)
   else if (key === 'arrowleft') void goToSlide(-1)
-  else if (key === 'escape') get().replaying ? getEngine().stopReplay() : set({ panel: null })
+  else if (key === 'escape') {
+    if (get().replaying) getEngine().stopReplay()
+    else if (get().powers && !get().panel) stopPowers()
+    else set({ panel: null })
+  }
   else if (key === 'delete' || key === 'backspace') getEngine().deleteSelected()
 }
