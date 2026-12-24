@@ -31,3 +31,14 @@ function ask<T>(req: AiRequest): Promise<T> {
 
 export const load = (what: 'guess' | 'read' | 'listen') => ask<void>({ do: 'load', what })
 export const listen = (audio: Float32Array) => ask<string>({ do: 'listen', audio })
+
+/** The model's top three ideas of what the drawing shows, out of the given words. */
+export function guess(items: Item[], among: string[], line = 14, pad = 14) {
+  // Draw large then shrink, so 28×28 lines come out evenly grey instead of broken.
+  const big = rasterize(items, 280, 280, { ink: '#fff', paper: '#000', line, pad })
+  const small = new OffscreenCanvas(28, 28).getContext('2d')!
+  small.imageSmoothingQuality = 'high'
+  small.drawImage(big, 0, 0, 28, 28)
+  const { data } = small.getImageData(0, 0, 28, 28)
+  return ask<string[]>({ do: 'guess', among, pixels: Float32Array.from({ length: 784 }, (_, i) => data[i * 4] / 255) })
+}
