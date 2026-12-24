@@ -207,3 +207,19 @@ describe('replay', () => {
     expect(t.at(t.total)).toEqual(items)
   })
 })
+
+describe('voice commands', () => {
+  it('understands phrases', () => {
+    expect(parseCommands('Red neon.')).toEqual([{ do: 'color', value: '#e5322d' }, { do: 'brush', value: 'neon' }])
+    expect(parseCommands(' Undo!')).toEqual([{ do: 'undo' }])
+    expect(parseCommands('White board')).toEqual([{ do: 'background', value: 'whiteboard' }])
+  })
+  it('accepts common mishearings', () => {
+    expect(parseCommands('On Do.')).toEqual([{ do: 'undo' }])
+    expect(parseCommands('Red Ninn.')).toHaveLength(2)
+  })
+  it('ignores conversation', () => {
+    expect(parseCommands('thank you for watching')).toEqual([])
+    expect(parseCommands('I think we should clear up the red one later today')).toEqual([])
+  })
+})
