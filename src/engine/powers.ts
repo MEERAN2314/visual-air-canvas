@@ -379,6 +379,83 @@ export class Powers {
     if (this.webs.length > 6) this.webs.shift()
   }
 
+  private paintWebs(ctx: Ctx, now: number) {
+    this.webs = this.webs.filter((w) => now - w.born < 4800)
+    ctx.lineCap = ctx.lineJoin = 'round'
+    for (const w of this.webs) {
+      const age = now - w.born
+      const fly = easeOut(age / 190)
+      const fade = clamp01((4800 - age) / 900)
+      // The strand lets go soon after it lands; the web stays on the screen a while.
+      const strand = clamp01((1100 - age) / 350)
+      const n = unit(w.from, w.to)
+      const tip = { x: w.from.x + (w.to.x - w.from.x) * fly, y: w.from.y + (w.to.y - w.from.y) * fly }
+      ctx.strokeStyle = '#f4f7ff'
+      // Threads whip about, twisting around each other, and go taut when they land.
+      const slack = 26 * Math.exp(-age / 260) + 3
+      for (let i = 0; i < 6 && strand; i++) {
+        const pts = Array.from({ length: 25 }, (_, j) => {
+          const k = j / 24
+          const off = Math.sin(k * 15 + age / 45 + i * 1.05) * slack * Math.sin(k * Math.PI)
+          return { x: w.from.x + (tip.x - w.from.x) * k - n.y * off, y: w.from.y + (tip.y - w.from.y) * k + n.x * off }
+        })
+        ctx.globalAlpha = strand * (i ? 0.6 : 1)
+        ctx.lineWidth = i ? 1.6 : 3.6
+        ctx.beginPath()
+        follow(ctx, pts)
+        ctx.stroke()
+      }
+      if (fly < 1) {
+        // The flying glob opens up as it nears the glass.
+        ctx.fillStyle = '#ffffff'
+        ctx.globalAlpha = 1
+        ctx.beginPath()
+        ctx.arc(tip.x, tip.y, 5 + fly * 16, 0, TAU)
+        ctx.fill()
+        continue
+      }
+      if (!w.landed) {
+        w.landed = true
+        this.shaker.kick(n.x * 700, n.y * 700, n.x * 0.15, 0.7)
+      }
+      const R = 165 * spring((age - 190) / 700)
+      const spokes = 13
+      const at = (i: number, k: number) => {
+        const s = i % spokes
+        const a = w.seed * TAU + (s / spokes) * TAU + (fixed(s + w.seed * 50) - 0.5) * 0.2
+        // Hangs a little lower as it lets go.
+        const sag = (1 - fade) * 40 * k
+        const p = polar(w.to, a, R * (0.76 + 0.3 * fixed(s * 3 + w.seed * 70)) * k)
+        return { x: p.x, y: p.y + sag }
+      }
+      ctx.globalAlpha = fade * 0.95
+      ctx.lineWidth = 2.6
+      ctx.beginPath()
+      for (let i = 0; i < spokes; i++) follow(ctx, [w.to, at(i, 1.06)])
+      ctx.stroke()
+      ctx.lineWidth = 1.7
+      ctx.beginPath()
+      for (const k of [0.16, 0.32, 0.5, 0.69, 0.9]) {
+        for (let i = 0; i < spokes; i++) {
+          const [p, q] = [at(i, k), at(i + 1, k)]
+          ctx.moveTo(p.x, p.y)
+          ctx.quadraticCurveTo(w.to.x + ((p.x + q.x) / 2 - w.to.x) * 0.8, w.to.y + ((p.y + q.y) / 2 - w.to.y) * 0.8, q.x, q.y)
+        }
+      }
+      ctx.stroke()
+      // Dew on the crossings.
+      ctx.fillStyle = '#ffffff'
+      ctx.beginPath()
+      for (let i = 0; i < spokes; i++) {
+        const p = at(i, [0.32, 0.5, 0.69, 0.9][i % 4])
+        ctx.moveTo(p.x + 3, p.y)
+        ctx.arc(p.x, p.y, 3, 0, TAU)
+      }
+      ctx.fill()
+    }
+    ctx.globalAlpha = 1
+  }
+
 }
 
 /** Fern-like ice cracks growing in from the edges. `at` is how frosty it must be before each appears. */
