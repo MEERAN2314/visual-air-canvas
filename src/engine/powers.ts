@@ -593,6 +593,44 @@ export class Powers {
     return true
   }
 
+  private paintKame(ctx: Ctx, hands: Hand[], now: number, dt: number) {
+    const c = this.kameAt
+    const w = this.wave
+    const k = this.kame
+    const power = w ? (w.ended ? clamp01(1 - (now - w.ended) / 450) : 1) : k
+    const throb = 1 + Math.sin(now / (70 - 30 * k)) * (0.04 + 0.05 * k)
+    const R = Math.min(this.kameSize, 220) * (w ? 0.75 : 0.18 + 0.5 * k) * power ** 0.4 * throb
+    if (w) this.paintWave(ctx, w, power, now, dt)
+
+    glow(ctx, '#1f6bff', c.x, c.y, R * 4.2, 0.65 * power)
+    glow(ctx, '#45c4ff', c.x, c.y, R * 2.2, 0.85 * power)
+    this.rays(ctx, c, '#6fd0ff', 20, R * (2 + 3.5 * k), 0.5 * k * power, Math.floor(now / 80))
+    for (let i = 0; i < 7; i++) {
+      const m = polar(c, now / (210 + i * 40) + i * 2.4, R * 0.5 * Math.abs(Math.sin(now / 400 + i * 1.7)))
+      glow(ctx, i % 2 ? '#45c4ff' : '#a8ecff', m.x, m.y, R * 0.7, 0.4 * power)
+    }
+    glow(ctx, '#ffffff', c.x, c.y, R * 1.05, power)
+    streak(ctx, '#c8f0ff', c.x, c.y, R * 5, 8 + 10 * k, 0, 0.7 * power)
+    for (let i = 0; i < Math.round(k * 5); i++) {
+      const a = rand(0, TAU)
+      const arc = bolt(polar(c, a, R * 0.8), polar(c, a + rand(-0.7, 0.7), R * rand(1.5, 2.7)), 0.24)
+      beam(ctx, '#4fb4ff', 1.6, 0.8 * power, () => follow(ctx, arc))
+    }
+    for (const h of hands) glow(ctx, '#45a8ff', h.palm.x, h.palm.y, h.size * 1.2, 0.35 * power)
+    if (w) return
+    for (let i = 0; i < 3; i++) {
+      const t = 1 - ((now / 900 + i / 3) % 1)
+      beam(ctx, '#45c4ff', 2.2, (1 - t) * k * 0.8, () => ctx.arc(c.x, c.y, R + t * 330, 0, TAU))
+    }
+    for (let i = this.sparks.count(80 + 240 * k, dt); i > 0; i--) {
+      const a = rand(0, TAU)
+      const r = R + rand(150, 420)
+      const life = rand(300, 650)
+      const v = (-r / life) * 1000
+      this.sparks.add('pull', polar(c, a, r), { x: Math.cos(a) * v, y: Math.sin(a) * v }, now, life, rand(5, 12), '#8fe3ff')
+    }
+  }
+
 }
 
 /** Fern-like ice cracks growing in from the edges. `at` is how frosty it must be before each appears. */
