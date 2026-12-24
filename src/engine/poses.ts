@@ -17,3 +17,16 @@ const thumbOut = (l: Landmark[]) => len(l[4], l[5]) > 0.7 * len(l[0], l[9])
 export const flickGap = (l: Landmark[]) => len(l[4], l[8]) / (len(l[0], l[9]) || 1)
 /** Pointer finger loaded against the thumb. In a fist the fingertip is tucked in, so that doesn't count. */
 export const flickReady = (l: Landmark[]) => flickGap(l) < 0.32 && len(l[8], l[5]) > 0.48 * len(l[0], l[9])
+
+export function readPose(l: Landmark[]): Pose {
+  if (flickReady(l)) return 'flick'
+  const out = thumbOut(l)
+  if (isFist(l)) return out ? 'thumb' : 'fist'
+  if (isPalm(l)) return 'palm'
+  const [index, middle, ring, pinky] = straight(l)
+  if (index && !middle && !ring && pinky) return 'web'
+  if (index && middle && !ring && !pinky) return 'ice'
+  if (index && middle && ring && !pinky) return 'claws'
+  if (isAim(l)) return out ? 'gun' : 'point'
+  return 'none'
+}
