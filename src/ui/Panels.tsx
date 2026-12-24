@@ -171,6 +171,7 @@ function HelpPanel() {
       <dl className="grid gap-2">
         {rows.map(([a, b]) => <div key={a}><dt className="font-semibold">{a}</dt><dd className="text-sm text-ink/70">{b}</dd></div>)}
       </dl>
+      <Note>Press the lightning button for superpowers. The hand signs appear along the bottom.</Note>
       <Note>For the best tracking, light your hand from the front and keep it fully in view.</Note>
     </>
   )
