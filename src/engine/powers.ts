@@ -159,6 +159,31 @@ export class Powers {
   }
 
 
+  /** Shock fronts push the camera picture outwards, like heat haze or glass. */
+  private bendPicture(ctx: Ctx, now: number) {
+    const v = this.video
+    if (this.calm || !v.videoWidth) return
+    const fronts = this.rings.map((r) => ({ x: r.x, y: r.y, t: (now - r.born) / 1000, reach: 420 + 520 * r.force }))
+    if (this.wave) fronts.push({ ...this.kameAt, t: (now - this.wave.born) / 900, reach: 1100 })
+    for (const f of fronts) {
+      if (f.t <= 0 || f.t >= 1) continue
+      const r = easeOut(f.t * 1.2) * f.reach
+      for (const [width, zoom] of [[90, 0.035], [48, 0.07]]) {
+        const k = 1 + zoom * (1 - f.t)
+        ctx.save()
+        ctx.beginPath()
+        ctx.arc(f.x, f.y, r + width / 2, 0, TAU)
+        ctx.arc(f.x, f.y, Math.max(r - width / 2, 0), 0, TAU)
+        ctx.clip('evenodd')
+        ctx.translate(f.x, f.y)
+        ctx.scale(k, k)
+        ctx.translate(-f.x, -f.y)
+        drawFitted(ctx, v, v.videoWidth, v.videoHeight, { cover: true, mirror: true })
+        ctx.restore()
+      }
+    }
+  }
+
   // ---- Fire: a closed fist ----
 
   private paintFire(ctx: Ctx, h: Hand, now: number, dt: number) {
