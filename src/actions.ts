@@ -63,3 +63,56 @@ export function runCommand(c: Command) {
       return setBackground(c.value)
   }
 }
+
+// ---- Slides ----
+
+let deck: Deck | null = null
+
+export async function openSlides(files: File[]) {
+  if (!files.length) return
+  set({ busy: 'Opening slides…' })
+  try {
+    const next = await openDeck(files)
+    await next.get(0)
+    endGame()
+    endLesson()
+    if (get().view3d) engine.set3d(false)
+    closeSlides()
+    deck = next
+    set({ slides: { index: 0, count: next.count }, panel: null })
+    if (get().background === 'webcam') set({ background: 'whiteboard' })
+    await showSlide(0)
+  } catch (e) {
+    console.error(e)
+    notify('That file could not be opened. Use a PDF or an image. Export PowerPoint files to PDF first.')
+  } finally {
+    set({ busy: '' })
+  }
+}
+
+async function showSlide(index: number) {
+  const d = deck
+  if (!d) return
+  engine.settle()
+  set({ slides: { index, count: d.count } })
+  engine.doc.goTo(index + 1) // page 0 is the drawing made without slides
+  const slide = await d.get(index)
+  if (deck === d && get().slides?.index === index) engine.setSlide(slide)
+}
+
+export async function goToSlide(by: 1 | -1) {
+  const s = get().slides
+  if (!s) return
+  const index = s.index + by
+  if (index >= 0 && index < s.count) await showSlide(index)
+}
+
+export function closeSlides() {
+  if (!deck) return
+  deck.close()
+  deck = null
+  engine.settle()
+  engine.setSlide(null)
+  engine.doc.dropSlides()
+  set({ slides: null })
+}
