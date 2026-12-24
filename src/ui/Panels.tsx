@@ -97,7 +97,7 @@ function ReplayPanel() {
 }
 
 function DepthPanel() {
-  const { view3d, spin, slides, game, camera, depthStrength } = useStore()
+  const { view3d, spin, slides, game, camera, depthStrength, powers } = useStore()
   const id = useId()
   const e = getEngine
   const face = (yaw: number, pitch: number) => () => { set({ spin: false }); e().setView({ yaw, pitch, zoom: 1 }) }
@@ -106,7 +106,7 @@ function DepthPanel() {
     return (
       <>
         <Note>Draw in real space. Reach towards the camera to draw nearer, pull back to draw farther, then turn it around.</Note>
-        <button className="btn go" disabled={blocked} onClick={() => { e().set3d(true); set({ panel: null }); offerLesson('depth') }}>
+        <button className="btn go" disabled={blocked} onClick={() => { if (powers) stopPowers(); e().set3d(true); set({ panel: null }); offerLesson('depth') }}>
           Start 3D drawing
         </button>
         {blocked && <Note>Close the {slides ? 'slides' : 'game'} to draw in 3D.</Note>}
