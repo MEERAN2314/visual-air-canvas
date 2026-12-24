@@ -66,9 +66,12 @@ const newHand = (): Hand => ({
 
 export type Layers = {
   stage: HTMLElement
+  /** Holds the picture layers but not the buttons, so shaking never moves what you're pressing. */
+  world: HTMLElement
   video: HTMLVideoElement
   back: HTMLCanvasElement
   ink: HTMLCanvasElement
+  fx: HTMLCanvasElement
   top: HTMLCanvasElement
 }
 
@@ -99,17 +102,17 @@ export class Engine {
   private backDirty = true
   private raf = 0
   private off: (() => void)[] = []
-  private ctx: Record<'back' | 'ink' | 'top', CanvasRenderingContext2D>
+  private ctx: Record<'back' | 'ink' | 'fx' | 'top', CanvasRenderingContext2D>
 
   constructor(private el: Layers) {
-    const prep = (c: HTMLCanvasElement) => {
-      c.width = STAGE_W * PIXELS
-      c.height = STAGE_H * PIXELS
+    const prep = (c: HTMLCanvasElement, k = PIXELS) => {
+      c.width = STAGE_W * k
+      c.height = STAGE_H * k
       const ctx = c.getContext('2d')!
-      ctx.scale(PIXELS, PIXELS)
+      ctx.scale(k, k)
       return ctx
     }
-    this.ctx = { back: prep(el.back), ink: prep(el.ink), top: prep(el.top) }
+    this.ctx = { back: prep(el.back), ink: prep(el.ink), fx: prep(el.fx, 1), top: prep(el.top) }
     this.doc.onChange = () => {
       this.inkDirty = true
       this.publish()

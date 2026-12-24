@@ -10,16 +10,18 @@ import { ColorTray, MenuTray, SelectionBar, SlideBar, Status, ToolTray } from '.
 
 export function App() {
   const stage = useRef<HTMLDivElement>(null)
+  const world = useRef<HTMLDivElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   const back = useRef<HTMLCanvasElement>(null)
   const ink = useRef<HTMLCanvasElement>(null)
+  const fx = useRef<HTMLCanvasElement>(null)
   const top = useRef<HTMLCanvasElement>(null)
   const started = useStore((s) => s.started)
   const background = useStore((s) => s.background)
 
   useEffect(() => {
     const engine = new Engine({
-      stage: stage.current!, video: video.current!, back: back.current!, ink: ink.current!, top: top.current!,
+      stage: stage.current!, world: world.current!, video: video.current!, back: back.current!, ink: ink.current!, fx: fx.current!, top: top.current!,
     })
     attachEngine(engine)
     window.addEventListener('keydown', onKey)
@@ -32,16 +34,19 @@ export function App() {
   return (
     <main className="grid h-full place-items-center">
       <div ref={stage} className="stage relative overflow-hidden">
-        <video
-          ref={video}
-          muted
-          playsInline
-          className="layer -scale-x-100 object-cover"
-          style={{ visibility: background === 'webcam' ? 'visible' : 'hidden' }}
-        />
-        {background === 'transparent' && <div className="layer checker" />}
-        <canvas ref={back} className="layer" />
-        <canvas ref={ink} className="layer" />
+        <div ref={world} className="layer">
+          <video
+            ref={video}
+            muted
+            playsInline
+            className="layer -scale-x-100 object-cover"
+            style={{ visibility: background === 'webcam' ? 'visible' : 'hidden' }}
+          />
+          {background === 'transparent' && <div className="layer checker" />}
+          <canvas ref={back} className="layer" />
+          <canvas ref={ink} className="layer" />
+          <canvas ref={fx} className="layer" />
+        </div>
         {started && (
           <>
             <ToolTray />
