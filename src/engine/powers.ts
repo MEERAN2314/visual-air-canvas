@@ -757,6 +757,80 @@ export class Powers {
     this.shaker.kick(d.x * 520, d.y * 520, rand(-0.3, 0.3), 0.9)
   }
 
+  private paintHoles(ctx: Ctx, now: number) {
+    ctx.lineCap = ctx.lineJoin = 'round'
+    for (const o of this.holes) {
+      const age = now - o.born
+      const show = clamp01((HOLE_MS - age) / 1500)
+      const k = easeOut(age / 170)
+      ctx.save()
+      ctx.translate(o.x, o.y)
+      // Bruised glass around the hole.
+      const haze = ctx.createRadialGradient(0, 0, o.r * 0.6, 0, 0, o.r * 3)
+      haze.addColorStop(0, 'rgba(235,246,255,.5)')
+      haze.addColorStop(1, 'rgba(235,246,255,0)')
+      ctx.globalAlpha = show
+      ctx.fillStyle = haze
+      ctx.beginPath()
+      ctx.arc(0, 0, o.r * 3, 0, TAU)
+      ctx.fill()
+
+      const web = () => {
+        ctx.beginPath()
+        for (const c of o.cracks) follow(ctx, c.map((p) => ({ x: p.x * k, y: p.y * k })))
+        // Short links between neighbouring cracks make the broken rings.
+        o.cracks.forEach((c, i) => {
+          const next = o.cracks[(i + 1) % o.cracks.length]
+          for (const ring of [1, 2]) {
+            if (fixed(o.seed + i * 3 + ring) < 0.3 || !c[ring] || !next[ring]) continue
+            follow(ctx, [{ x: c[ring].x * k, y: c[ring].y * k }, { x: next[ring].x * k, y: next[ring].y * k }])
+          }
+        })
+        ctx.stroke()
+      }
+      // Dark line with a bright one beside it: the edge of the crack catching light.
+      ctx.globalAlpha = show * 0.6
+      ctx.strokeStyle = '#05070c'
+      ctx.lineWidth = 2.4
+      ctx.save()
+      ctx.translate(1.2, 1.4)
+      web()
+      ctx.restore()
+      ctx.globalAlpha = show * 0.95
+      ctx.strokeStyle = '#f4fbff'
+      ctx.lineWidth = 1.2
+      web()
+
+      const rim = (scale: number, salt: number) => {
+        ctx.beginPath()
+        follow(ctx, Array.from({ length: 13 }, (_, i) =>
+          polar({ x: 0, y: 0 }, (i / 13) * TAU, o.r * scale * (0.78 + 0.4 * fixed(o.seed + i + salt)))))
+        ctx.closePath()
+      }
+      ctx.globalAlpha = show
+      ctx.fillStyle = '#e4f3fb'
+      rim(1.28, 0)
+      ctx.fill()
+      ctx.fillStyle = '#9db4c2'
+      rim(1.1, 40)
+      ctx.fill()
+      const deep = ctx.createRadialGradient(o.r * 0.2, o.r * 0.25, 0, 0, 0, o.r)
+      deep.addColorStop(0, '#000000')
+      deep.addColorStop(1, '#0b0f16')
+      ctx.fillStyle = deep
+      rim(0.92, 80)
+      ctx.fill()
+      ctx.restore()
+      // Still hot from the hit.
+      const heat = 1 - age / 1100
+      if (heat > 0) {
+        ctx.globalCompositeOperation = 'lighter'
+        glow(ctx, '#19b9ff', o.x, o.y, o.r * 6 * heat + 10, heat * 0.9)
+        ctx.globalCompositeOperation = 'source-over'
+      }
+    }
+    ctx.globalAlpha = 1
+  }
 }
 
 /** Fern-like ice cracks growing in from the edges. `at` is how frosty it must be before each appears. */
