@@ -137,3 +137,21 @@ export function drawFitted(
   ctx.drawImage(src, (STAGE_W - w * k) / 2, (STAGE_H - h * k) / 2, w * k, h * k)
   ctx.restore()
 }
+
+/** Draws items scaled to fit a small canvas, for the handwriting and guessing models. */
+export function rasterize(items: Item[], w: number, h: number, opts: { ink: string; paper: string; line: number; pad: number }) {
+  const canvas = new OffscreenCanvas(w, h)
+  const ctx = canvas.getContext('2d') as unknown as Ctx
+  ctx.fillStyle = opts.paper
+  ctx.fillRect(0, 0, w, h)
+  const b = bounds(items)
+  if (!b) return canvas
+  const k = Math.min((w - opts.pad * 2) / Math.max(b.w, 1), (h - opts.pad * 2) / Math.max(b.h, 1))
+  ctx.translate(w / 2, h / 2)
+  ctx.scale(k, k)
+  ctx.translate(-b.x - b.w / 2, -b.y - b.h / 2)
+  for (const it of items) {
+    if (it.kind === 'stroke') drawItem(ctx, { ...it, brush: 'pen', color: opts.ink, size: opts.line / k })
+  }
+  return canvas
+}
