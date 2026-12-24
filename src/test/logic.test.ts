@@ -171,3 +171,29 @@ describe('geometry', () => {
     expect(out.points[1].y).toBeCloseTo(400)
   })
 })
+
+describe('3D', () => {
+  const view = { yaw: 0.7, pitch: -0.4, zoom: 1.6 }
+  it('draws exactly under the pen in a turned, zoomed view', () => {
+    const q = project(unproject({ x: 400, y: 500 }, 120, view), view)
+    expect(q.x).toBeCloseTo(400)
+    expect(q.y).toBeCloseTo(500)
+    expect(q.depth).toBeCloseTo(120)
+  })
+  it('makes solids with real depth, as unbroken lines', () => {
+    for (const kind of ['cube', 'ball', 'pyramid'] as const) {
+      const p = solid(kind, { x: 640, y: 360, z: 0 })
+      const z = p.map((q) => q.z)
+      expect(Math.max(...z) - Math.min(...z)).toBeGreaterThan(200)
+      for (let i = 1; i < p.length; i++) {
+        expect(Math.hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y, p[i].z - p[i - 1].z)).toBeLessThan(16)
+      }
+    }
+  })
+  it('erases where things appear on screen', () => {
+    const line = stroke([{ x: 540, y: 360 }, { x: 740, y: 360 }])
+    const at = project({ x: 700, y: 360, z: 0 }, view)
+    const out = eraseAlong([line], at, at, 8, (p) => project(p, view))
+    expect(out).toHaveLength(2)
+  })
+})
