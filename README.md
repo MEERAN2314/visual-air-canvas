@@ -1,5 +1,7 @@
 # Visual Air Canvas
 
+![TypeScript](https://img.shields.io/badge/TypeScript-7-3178c6?logo=typescript&logoColor=white) ![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white) ![MediaPipe](https://img.shields.io/badge/MediaPipe-hand_tracking-0097a7?logo=mediapipe&logoColor=white) ![Works offline](https://img.shields.io/badge/works-offline-1fa35c)
+
 Draw in the air with your hand. A webcam tracks your fingers and the app turns a pinch into a pen stroke. Switch on superpowers and hand signs set off fire, lightning, lasers and more. Everything runs in the browser on your own computer: no server, no account, and no internet after setup.
 
 <p align="center">
