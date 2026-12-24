@@ -91,3 +91,26 @@ function tube(ctx: Ctx, s: Stroke, haze: Rgb | null, out: { depth: number; draw:
     })
   }
 }
+
+/** Paints a 3D drawing: floor shadows first, then everything from far to near. */
+export function paint3d(ctx: Ctx, items: Item[], v: View, board: string | null, shadows = true) {
+  ctx.save()
+  ctx.lineCap = ctx.lineJoin = 'round'
+  ctx.strokeStyle = 'rgba(0,0,0,.13)'
+  for (const it of items) {
+    if (it.kind !== 'stroke' || !shadows) continue
+    const flat = it.points.map((p) => project({ x: p.x, y: FLOOR, z: p.z }, v))
+    ctx.lineWidth = Math.max(1, it.size * flat[flat.length >> 1].w)
+    path(ctx, flat)
+  }
+  const haze = board ? rgb(board) : null
+  const queue: { depth: number; draw: () => void }[] = []
+  for (const it of items) {
+    const { item, depth } = see(it, v)
+    if (item.kind === 'stroke' && (item.brush === 'pen' || item.brush === 'rainbow')) tube(ctx, item, haze, queue)
+    // See-through and glowing brushes are drawn whole: overlapping pieces would look blotchy.
+    else queue.push({ depth, draw: () => drawItem(ctx, item) })
+  }
+  queue.sort((a, b) => b.depth - a.depth).forEach((q) => q.draw())
+  ctx.restore()
+}
