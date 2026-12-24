@@ -502,6 +502,39 @@ export class Powers {
     }
   }
 
+  // ---- Hero aura: thumbs up ----
+
+  private paintAura(ctx: Ctx, hands: Hand[], now: number, dt: number) {
+    this.aura += ((hands.length ? 1 : 0) - this.aura) * Math.min(dt * (hands.length ? 2.4 : 4), 1)
+    if (hands[0]) this.auraAt = hands[0].points[4]
+    const k = this.aura
+    if (k < 0.02) return
+    const c = this.auraAt
+    ctx.save()
+    ctx.translate(c.x, c.y)
+    ctx.rotate(now / 5200)
+    this.rays(ctx, { x: 0, y: 0 }, '#ffc21f', 26, 1000 * k, 0.24 * k, 5)
+    ctx.restore()
+    glow(ctx, '#ffb81f', c.x, c.y, 330 * k * (1 + Math.sin(now / 140) * 0.06), 0.6)
+    glow(ctx, '#fff4c9', c.x, c.y, 58 * k, 1)
+    streak(ctx, '#ffe9a3', c.x, c.y, 380 * k, 11, 0, 0.8 * k)
+    for (let i = 0; i < 3; i++) {
+      const t = (now / 1500 + i / 3) % 1
+      beam(ctx, '#ffc21f', 4 * (1 - t) + 0.5, (1 - t) * k, () => ctx.arc(c.x, c.y, easeOut(t) * 430, 0, TAU))
+    }
+    // Curtains of light climb the whole picture.
+    for (let i = 0; i < 38; i++) {
+      const x = ((i + 0.5) / 38) * STAGE_W + Math.sin(now / 700 + i) * 14
+      const t = (now / (900 + fixed(i) * 900) + fixed(i * 3)) % 1
+      streak(ctx, i % 3 ? '#ffb81f' : '#fff0b8', x, STAGE_H * (1.1 - t * 1.15), 150 + 130 * fixed(i * 7), 4 + 9 * fixed(i * 2), Math.PI / 2, Math.sin(t * Math.PI) * 0.5 * k)
+    }
+    if (hands.length) {
+      for (let i = this.sparks.count(45, dt); i > 0; i--) {
+        this.sparks.add('ember', { x: rand(0, STAGE_W), y: STAGE_H + 10 }, { x: rand(-30, 30), y: rand(-520, -220) }, now, rand(1100, 2300), rand(3, 8))
+      }
+    }
+  }
+
 }
 
 /** Fern-like ice cracks growing in from the edges. `at` is how frosty it must be before each appears. */
