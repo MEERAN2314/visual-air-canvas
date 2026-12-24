@@ -13,3 +13,23 @@ npm run dev     # works offline from here on
 ```
 
 Open the address it prints. The camera only works on `localhost` or over HTTPS, so opening it from a phone through your computer's IP address won't work.
+
+## Hand controls
+
+| Do this | What happens |
+|---|---|
+| Pinch thumb and index finger | Draw, or use the selected tool |
+| Let go | Lift the pen |
+| Open palm | Erase |
+| Fist | Pause |
+| Hover over a button, or pinch on it | Press it |
+| Second hand | Press buttons while the first hand draws |
+| Pinch with both hands (select tool) | Move, resize and rotate |
+| In 3D: reach forward or pull back | Draw nearer or farther |
+| In 3D: pinch with both hands | Turn and zoom the view |
+
+The pen follows the tip of your pointer finger. If you'd rather not pinch, choose **Settings > Draw by > Pointing** to draw whenever only that finger is up.
+
+A short guide appears the first time you start and the first time you open 3D. Replay either from the **?** button.
+
+The mouse does everything too. Shortcuts: `D` draw, `E` erase, `V` select, `T` turn (3D), `[` `]` size, `Cmd/Ctrl+Z` undo, `Cmd/Ctrl+S` save, arrow keys change slide.
