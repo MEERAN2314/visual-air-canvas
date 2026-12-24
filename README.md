@@ -1,6 +1,6 @@
 # Visual Air Canvas
 
-Draw in the air with your hand. A webcam tracks your fingers and the app turns a pinch into a pen stroke. Everything runs in the browser on your own computer: no server, no account, and no internet after setup.
+Draw in the air with your hand. A webcam tracks your fingers and the app turns a pinch into a pen stroke. Switch on superpowers and hand signs set off fire, lightning, lasers and more. Everything runs in the browser on your own computer: no server, no account, and no internet after setup.
 
 ## Run it
 
