@@ -91,6 +91,7 @@ export async function openSlides(files: File[]) {
     await next.get(0)
     endGame()
     endLesson()
+    if (get().powers) stopPowers()
     if (get().view3d) engine.set3d(false)
     closeSlides()
     deck = next
