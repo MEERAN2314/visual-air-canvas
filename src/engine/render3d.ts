@@ -127,3 +127,37 @@ export function drawFloor(ctx: Ctx, v: View, dark: boolean) {
   }
   ctx.restore()
 }
+
+/** Shows where the pen is in space: a line down to its spot on the floor, and a near–far gauge. */
+export function drawDepthCue(ctx: Ctx, at: Vec, depth: number, world: Vec3, v: View) {
+  const foot = project({ ...world, y: FLOOR }, v)
+  ctx.save()
+  ctx.setLineDash([3, 6])
+  ctx.lineWidth = 2
+  ctx.strokeStyle = 'rgba(36,87,245,.7)'
+  path(ctx, [at, foot])
+  ctx.setLineDash([])
+  ctx.beginPath()
+  ctx.ellipse(foot.x, foot.y, 14 * foot.w, 6 * foot.w, 0, 0, 7)
+  ctx.stroke()
+
+  const x = at.x > STAGE_W - 200 ? at.x - 70 : at.x + 56
+  const h = 84
+  const y = Math.max(20, Math.min(STAGE_H - h - 20, at.y - h / 2))
+  ctx.fillStyle = 'rgba(22,24,29,.82)'
+  ctx.beginPath()
+  ctx.roundRect(x - 10, y - 20, 54, h + 40, 10)
+  ctx.fill()
+  ctx.fillStyle = '#fff'
+  ctx.font = '600 13px "Instrument Sans Variable", system-ui, sans-serif'
+  ctx.textAlign = 'center'
+  ctx.fillText('Far', x + 17, y - 5)
+  ctx.fillText('Near', x + 17, y + h + 14)
+  ctx.fillStyle = 'rgba(255,255,255,.35)'
+  ctx.fillRect(x + 15, y + 2, 4, h - 4)
+  ctx.fillStyle = '#ffd21f'
+  ctx.beginPath()
+  ctx.arc(x + 17, y + h / 2 - (depth / 400) * (h / 2 - 6), 7, 0, 7)
+  ctx.fill()
+  ctx.restore()
+}
