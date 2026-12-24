@@ -41,3 +41,76 @@ export function ToolTray() {
     </div>
   )
 }
+
+const WAVE = 'M4 17C9 4 14 6 16 14s7 6 12-5'
+const BRUSHES: { id: Brush; label: string }[] = [
+  { id: 'pen', label: 'Pen' },
+  { id: 'marker', label: 'Marker' },
+  { id: 'neon', label: 'Neon' },
+  { id: 'calligraphy', label: 'Calligraphy' },
+  { id: 'rainbow', label: 'Rainbow' },
+]
+function BrushIcon({ id }: { id: Brush }) {
+  const line = { d: WAVE, fill: 'none', stroke: 'currentColor', strokeLinecap: 'round' as const }
+  return (
+    <svg viewBox="0 0 32 22" className="!h-auto !w-[64%]">
+      {id === 'pen' && <path {...line} strokeWidth="3" />}
+      {id === 'marker' && <path {...line} strokeWidth="8" opacity=".45" />}
+      {id === 'neon' && (
+        <>
+          <path {...line} strokeWidth="9" opacity=".25" />
+          <path {...line} strokeWidth="4" />
+          <path {...line} strokeWidth="1.4" stroke="#fff" />
+        </>
+      )}
+      {id === 'calligraphy' &&
+        [-2, -1, 0, 1, 2].map((o) => <path key={o} {...line} strokeWidth="1.4" transform={`translate(${o} ${-o})`} />)}
+      {id === 'rainbow' && (
+        <>
+          <defs>
+            <linearGradient id="rb">
+              {['#e5322d', '#ffb01f', '#1fa35c', '#2457f5', '#c04bff'].map((c, i) => (
+                <stop key={c} offset={i / 4} stopColor={c} />
+              ))}
+            </linearGradient>
+          </defs>
+          <path {...line} strokeWidth="5" stroke="url(#rb)" />
+        </>
+      )}
+    </svg>
+  )
+}
+
+export function ColorTray() {
+  const { color, size, brush } = useStore()
+  return (
+    <div data-ui className="tray bottom-[1.8cqw] left-1/2 -translate-x-1/2" role="toolbar" aria-label="Pen">
+      {COLORS.map((c) => (
+        <button
+          key={c.hex} className="key swatch !w-[calc(var(--u)*.78)]" aria-label={`${c.name} ink`} title={c.name}
+          aria-pressed={color === c.hex} onClick={() => set({ color: c.hex, tool: 'draw' })}
+        >
+          <span className="h-[calc(var(--u)*.48)] w-[calc(var(--u)*.48)] rounded-full border border-black/15" style={{ background: c.hex }} />
+        </button>
+      ))}
+      <Gap />
+      {SIZES.map((n, i) => (
+        <button
+          key={n} className="key !w-[calc(var(--u)*.72)]" aria-pressed={size === n} onClick={() => set({ size: n })}
+          aria-label={['Fine', 'Medium', 'Thick', 'Extra thick'][i]} title={['Fine', 'Medium', 'Thick', 'Extra thick'][i]}
+        >
+          <span className="rounded-full bg-current" style={{ width: `calc(var(--u) * ${0.1 + i * 0.13})`, aspectRatio: 1 }} />
+        </button>
+      ))}
+      <Gap />
+      {BRUSHES.map((b) => (
+        <button
+          key={b.id} className="key" aria-label={b.label} title={b.label} aria-pressed={brush === b.id}
+          onClick={() => set({ brush: b.id, tool: 'draw' })}
+        >
+          <BrushIcon id={b.id} />
+        </button>
+      ))}
+    </div>
+  )
+}
