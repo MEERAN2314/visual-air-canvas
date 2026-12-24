@@ -42,3 +42,37 @@ export function guess(items: Item[], among: string[], line = 14, pad = 14) {
   const { data } = small.getImageData(0, 0, 28, 28)
   return ask<string[]>({ do: 'guess', among, pixels: Float32Array.from({ length: 784 }, (_, i) => data[i * 4] / 255) })
 }
+
+/** Groups strokes into written lines, top to bottom. */
+export function groupLines(strokes: Stroke[]): Stroke[][] {
+  const boxed = strokes.map((s) => ({ s, b: bounds([s])! })).sort((a, b) => a.b.y - b.b.y)
+  const tall = boxed.map((x) => x.b.h).sort((a, b) => a - b)[Math.floor(boxed.length * 0.75)] ?? 0
+  const lines: { top: number; bottom: number; list: Stroke[] }[] = []
+  for (const { s, b } of boxed) {
+    const line = lines.find((l) => {
+      const overlap = Math.min(l.bottom, b.y + b.h) - Math.max(l.top, b.y)
+      // Small negative overlap still counts, for dots and crossbars.
+      return overlap > (b.h < tall * 0.4 ? -tall * 0.4 : Math.min(b.h, l.bottom - l.top) * 0.35)
+    })
+    if (line) {
+      line.list.push(s)
+      line.top = Math.min(line.top, b.y)
+      line.bottom = Math.max(line.bottom, b.y + b.h)
+    } else lines.push({ top: b.y, bottom: b.y + b.h, list: [s] })
+  }
+  return lines.sort((a, b) => a.top - b.top).map((l) => l.list)
+}
+
+export async function readHandwriting(strokes: Stroke[]) {
+  const out: string[] = []
+  for (const line of groupLines(strokes)) {
+    const b = bounds(line)!
+    const h = 128
+    const w = Math.round(Math.min(Math.max((b.w / Math.max(b.h, 1)) * 88 + 40, 160), 1400))
+    const c = rasterize(line, w, h, { ink: '#1a1a1a', paper: '#fff', line: 5, pad: 20 })
+    const image = c.getContext('2d')!.getImageData(0, 0, w, h)
+    const text = await ask<string>({ do: 'read', image })
+    if (text) out.push(text)
+  }
+  return out.join('\n')
+}
