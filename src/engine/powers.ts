@@ -535,6 +535,64 @@ export class Powers {
     }
   }
 
+  // ---- Kamehameha: hands together to charge, then push ----
+
+  /** Returns whether the hands are taken up by a Kamehameha. */
+  private updateKame(live: Hand[], now: number, dt: number): boolean {
+    const two = live.length === 2 ? live : null
+    const size = two ? (two[0].size + two[1].size) / 2 : this.kameSize
+    const gap = two ? dist(two[0].palm, two[1].palm) : Infinity
+    const mid = two ? { x: (two[0].palm.x + two[1].palm.x) / 2, y: (two[0].palm.y + two[1].palm.y) / 2 } : this.kameAt
+    const glide = (a: Vec, k: number) => ({ x: a.x + (mid.x - a.x) * Math.min(k, 1), y: a.y + (mid.y - a.y) * Math.min(k, 1) })
+
+    if (this.wave) {
+      const age = now - this.wave.born
+      this.kameAt = glide(this.kameAt, dt * 14)
+      const held = two && gap < size * 3
+      if (!this.wave.ended && age > 1100 && (!held || age > 3600)) this.wave.ended = now
+      if (this.wave.ended && now - this.wave.ended > 450) {
+        this.wave = null
+        this.kame = 0
+        this.kameCool = now + 900
+      }
+      return true
+    }
+    const cupped =
+      two !== null && now > this.kameCool && gap < size * 1.7 &&
+      two.every((h) => h.pose === 'palm' || h.pose === 'none' || h.pose === 'fist') && !two.every((h) => h.pose === 'fist')
+    if (!cupped) {
+      // Cupped hands hide each other, so tracking often drops one. Hold the charge for a moment.
+      if (now - this.kameSeen < 500 && this.kame > 0.1) return true
+      this.kame = 0
+      return false
+    }
+    if (!this.kame) {
+      this.kameAt = this.kameFrom = mid
+      this.kameSize = size
+    }
+    this.kameSeen = now
+    this.kame = Math.min(1, this.kame + dt / 1.6)
+    if (this.kame < 1) this.kameFull = now
+    const pushed = { x: mid.x - this.kameFrom.x, y: mid.y - this.kameFrom.y }
+    const far = Math.hypot(pushed.x, pushed.y)
+    const thrust = size > this.kameSize * 1.25 || far > this.kameSize * 0.9
+    const opened = now - this.kameFull > 350 && two.every((h) => h.pose === 'palm')
+    this.kameAt = glide(this.kameAt, dt * 16)
+    if (this.kame > 0.5 && (thrust || opened)) {
+      const dir = far > this.kameSize * 0.7 ? { x: pushed.x / far, y: pushed.y / far } : null
+      this.wave = { born: now, ended: 0, dir }
+      this.kameAt = mid
+      this.sparks.burst(mid, 200, 300, 2200, now, ['#ffffff', '#8fe3ff', '#3fa9ff'], 17)
+      this.shaker.kick(dir ? -dir.x * 1500 : 0, dir ? -dir.y * 1500 : 700, rand(-0.5, 0.5), 3.4)
+    } else {
+      // Slow drifting while charging isn't a push.
+      const k = this.kame < 0.5 ? dt * 6 : dt * 0.8
+      this.kameFrom = glide(this.kameFrom, k)
+      this.kameSize += (size - this.kameSize) * Math.min(k, 1)
+    }
+    return true
+  }
+
 }
 
 /** Fern-like ice cracks growing in from the edges. `at` is how frosty it must be before each appears. */
