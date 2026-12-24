@@ -197,3 +197,13 @@ describe('3D', () => {
     expect(out).toHaveLength(2)
   })
 })
+
+describe('replay', () => {
+  it('reveals strokes in order and ends complete', () => {
+    const items = [stroke(arc(50, 50), 'a'), stroke(arc(50, 50), 'b')]
+    const t = buildTimeline(items)
+    expect(t.at(100)).toHaveLength(1)
+    expect((t.at(100)[0] as Stroke).points.length).toBeLessThan(60)
+    expect(t.at(t.total)).toEqual(items)
+  })
+})
