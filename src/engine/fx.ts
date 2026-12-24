@@ -19,3 +19,29 @@ export const fixed = (n: number) => {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453
   return s - Math.floor(s)
 }
+
+/** Soft round glows, drawn once per colour and stamped. Much cheaper than canvas shadows. */
+const stamps = new Map<string, HTMLCanvasElement>()
+function stamp(color: string) {
+  let g = stamps.get(color)
+  if (!g) {
+    g = document.createElement('canvas')
+    g.width = g.height = 128
+    const c = g.getContext('2d')!
+    const grad = c.createRadialGradient(64, 64, 0, 64, 64, 64)
+    grad.addColorStop(0, color)
+    grad.addColorStop(0.35, `${color}88`)
+    grad.addColorStop(1, `${color}00`)
+    c.fillStyle = grad
+    c.fillRect(0, 0, 128, 128)
+    stamps.set(color, g)
+  }
+  return g
+}
+
+export function glow(ctx: Ctx, color: string, x: number, y: number, r: number, alpha = 1) {
+  if (r <= 0 || alpha <= 0.003) return
+  ctx.globalAlpha = clamp01(alpha)
+  ctx.drawImage(stamp(color), x - r, y - r, r * 2, r * 2)
+  ctx.globalAlpha = 1
+}
