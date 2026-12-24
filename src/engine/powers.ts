@@ -493,6 +493,15 @@ export class Powers {
     })
   }
 
+  /** Glowing cuts left behind by a fast swipe. */
+  private paintSlashes(ctx: Ctx, now: number) {
+    this.slashes = this.slashes.filter((s) => now - s.born < 650)
+    for (const s of this.slashes) {
+      const k = 1 - (now - s.born) / 650
+      beam(ctx, '#1fe08a', 6 * k + 0.4, k, () => follow(ctx, [s.a, s.b]), '#eafff5')
+    }
+  }
+
 }
 
 /** Fern-like ice cracks growing in from the edges. `at` is how frosty it must be before each appears. */
