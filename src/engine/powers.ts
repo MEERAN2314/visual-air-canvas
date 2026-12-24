@@ -75,4 +75,29 @@ export class Powers {
 
   constructor(private video: HTMLVideoElement) {}
 
+  // ---- Fire: a closed fist ----
+
+  private paintFire(ctx: Ctx, h: Hand, now: number, dt: number) {
+    h.charge = Math.min(1, h.charge + dt / 1.4)
+    const heat = 0.45 + h.charge * 0.55
+    const flicker = 1 + Math.sin(now / 43) * 0.07 + Math.sin(now / 71) * 0.06
+    glow(ctx, '#ff5a1c', h.palm.x, h.palm.y - h.size * 0.3, h.size * 2.6 * heat * flicker, 0.38)
+    glow(ctx, '#ffb02e', h.palm.x, h.palm.y, h.size * 0.9 * heat * flicker, 0.14)
+    const drift = { x: -h.speed.x * 0.22, y: -h.speed.y * 0.22 } // flames trail behind a moving hand
+    for (let i = this.sparks.count(250 * heat, dt); i > 0; i--) {
+      const p = h.points[Math.floor(rand(0, h.points.length))]
+      const at = { x: p.x + rand(-0.15, 0.15) * h.size, y: p.y + rand(-0.08, 0.16) * h.size }
+      const v = { x: rand(-45, 45) + drift.x, y: rand(-3.2, -1.1) * h.size * heat + drift.y }
+      this.sparks.add('fire', at, v, now, rand(380, 900), h.size * rand(0.14, 0.36) * heat)
+    }
+    for (let i = this.sparks.count(34 * heat, dt); i > 0; i--) {
+      const at = { x: h.palm.x + rand(-0.5, 0.5) * h.size, y: h.palm.y - rand(0, 0.6) * h.size }
+      this.sparks.add('ember', at, { x: rand(-130, 130) + drift.x, y: rand(-380, -140) }, now, rand(900, 2000), rand(3, 7))
+    }
+    if (h.charge < 1) return
+    // Fully charged: ready to release a shockwave.
+    const pulse = (now % 700) / 700
+    beam(ctx, '#ff9a24', 3 * (1 - pulse) + 0.5, 1 - pulse, () => ctx.arc(h.palm.x, h.palm.y, h.size * (0.7 + pulse * 1.1), 0, TAU))
+  }
+
 }
