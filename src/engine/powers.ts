@@ -535,6 +535,18 @@ export class Powers {
     }
   }
 
+  // ---- Shake that lasts as long as the power does ----
+
+  private rumble(used: Set<Power>, hands: Hand[], now: number) {
+    const s = this.shaker
+    if (used.has('fire')) s.rumble(0.6 + 3 * Math.max(0, ...hands.filter((h) => h.pose === 'fist').map((h) => h.charge)), 9)
+    if (used.has('laser') && hands.some((h) => h.pose === 'gun' && now - h.since > 400)) s.rumble(3.2, 26)
+    if (used.has('ice')) s.rumble(1.3, 15, 1, 0.15) // a shiver
+    if (used.has('aura')) s.rumble(4.5 * this.aura, 7, 0.25, 1) // the ground trembling upwards
+    if (this.wave && !this.wave.ended) s.rumble(13, 17)
+    else if (used.has('kame')) s.rumble(0.8 + 6 * this.kame, 8 + 9 * this.kame)
+  }
+
   // ---- Kamehameha: hands together to charge, then push ----
 
   /** Returns whether the hands are taken up by a Kamehameha. */
