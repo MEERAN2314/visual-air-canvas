@@ -187,3 +187,99 @@ export async function toggleVoice() {
     )
   }
 }
+
+// ---- Games ----
+
+const GAME_PAGE = -1
+/** Share of a letter that has to be coloured in. */
+export const FILLED = 0.82
+const ROUND_MS = 60_000
+/** All of these are labels the guessing model knows. */
+export const WORDS = [
+  'apple', 'banana', 'bicycle', 'book', 'butterfly', 'candle', 'car', 'cat', 'chair', 'clock', 'cloud', 'crown',
+  'cup', 'diamond', 'door', 'envelope', 'eye', 'eyeglasses', 'fish', 'flower', 'hammer', 'hat', 'house', 'ice cream',
+  'key', 'ladder', 'leaf', 'light bulb', 'lightning', 'moon', 'mountain', 'mushroom', 'pants', 'pencil', 'pizza',
+  'rainbow', 'sailboat', 'scissors', 'smiley face', 'snail', 'snowman', 'spider', 'star', 'sun', 'sword', 't-shirt',
+  'table', 'tree', 'umbrella', 'wheel',
+]
+let ticking = 0
+let guide: LetterGuide | null = null
+
+function enterGame() {
+  endLesson()
+  clearInterval(ticking)
+  engine.stopReplay()
+  if (get().view3d) engine.set3d(false)
+  engine.settle()
+  engine.doc.goTo(GAME_PAGE)
+  engine.doc.clear()
+  set({ panel: null, tool: 'draw' })
+}
+
+export async function playGuess() {
+  if (get().busy) return
+  set({ busy: 'Loading the guessing game…' })
+  try {
+    await ai.load('guess')
+  } catch (e) {
+    console.error(e)
+    return notify('The guessing model could not load. Run "npm run setup", then try again.')
+  } finally {
+    set({ busy: '' })
+  }
+  const before = get().game
+  const score = before?.kind === 'guess' ? before.score : 0
+  enterGame()
+  guide = null
+  engine.setGuide(null)
+  const pool = WORDS.filter((w) => before?.kind !== 'guess' || w !== before.word)
+  const word = pool[Math.floor(Math.random() * pool.length)]
+  set({ game: { kind: 'guess', word, endsAt: Date.now() + ROUND_MS, guesses: [], result: 'playing', score } })
+
+  let seen = engine.doc.items
+  let thinking = false
+  ticking = window.setInterval(async () => {
+    const g = get().game
+    if (g?.kind !== 'guess' || g.result !== 'playing') return clearInterval(ticking)
+    if (Date.now() > g.endsAt) return set({ game: { ...g, result: 'lost' } })
+    const items = engine.doc.items
+    if (thinking || items === seen || !items.length) return
+    seen = items
+    thinking = true
+    const guesses = await ai.guess(items, WORDS).catch(() => [])
+    thinking = false
+    const now = get().game
+    if (now?.kind !== 'guess' || now.word !== word || now.result !== 'playing') return
+    const won = guesses[0] === word
+    set({ game: { ...now, guesses, result: won ? 'won' : 'playing', score: now.score + (won ? 1 : 0) } })
+  }, 500)
+}
+
+export function playTrace(letter = LETTERS[0]) {
+  enterGame()
+  guide = new LetterGuide(letter)
+  engine.setGuide(guide.draw)
+  set({ size: SIZES[3], game: { kind: 'trace', letter, coverage: 0, neat: 1, done: false } })
+  let seen = engine.doc.items
+  ticking = window.setInterval(() => {
+    const g = get().game
+    if (g?.kind !== 'trace' || !guide) return clearInterval(ticking)
+    if (engine.doc.items === seen) return
+    seen = engine.doc.items
+    const s = guide.score(seen)
+    set({ game: { ...g, ...s, done: s.coverage > FILLED && s.neat > 0.6 } })
+  }, 250)
+}
+
+export const nextLetter = (from: string, by = 1) =>
+  playTrace(LETTERS[(LETTERS.indexOf(from) + by + LETTERS.length) % LETTERS.length])
+
+export function endGame() {
+  if (!get().game) return
+  clearInterval(ticking)
+  guide = null
+  engine.settle()
+  engine.setGuide(null)
+  engine.doc.goTo(0)
+  set({ game: null })
+}
