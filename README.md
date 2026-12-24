@@ -66,6 +66,15 @@ Press the lightning button with the camera on. Drawing pauses, and hand signs be
 | Hold both hands together to charge, then push forwards or sideways | Kamehameha |
 | Touch pointer finger to thumb, then flick it out | Energy bullets that crack the screen |
 
+Tips:
+
+- **Kamehameha:** keep your open hands side by side with a small gap, so the camera sees both. Charge for about a second, then push. Towards the camera fills the screen; any other direction fires a beam that way.
+- **Bullets:** wait for the glow between finger and thumb before you flick. Each flick fires three, and the holes fade after 15 seconds.
+- **Shockwave:** the longer you hold the fist, the bigger the blast.
+- **Lightning or laser:** only your thumb tells them apart, so tuck it in fully or stick it well out.
+
+Each power shakes the picture in its own way, while the buttons stay still. The bar along the bottom shows every sign and can be hidden. Press **Photo** to save a picture with the effects in it, and **Exit** or `Esc` to go back to drawing.
+
 If your system is set to reduce motion, the shaking is off and flashes are smaller.
 
 ## Features
