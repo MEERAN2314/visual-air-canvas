@@ -64,6 +64,21 @@ export function runCommand(c: Command) {
   }
 }
 
+// ---- Powers ----
+
+export async function startPowers() {
+  if (get().slides) return notify('Close the slides to use powers.')
+  if (get().camera !== 'on') await engine.startCamera()
+  if (get().camera !== 'on') return
+  endLesson()
+  endGame()
+  engine.stopReplay()
+  if (get().view3d) engine.set3d(false)
+  engine.setPowers(true)
+  set({ background: 'webcam', panel: null })
+}
+export const stopPowers = () => engine.setPowers(false)
+
 // ---- Slides ----
 
 let deck: Deck | null = null
