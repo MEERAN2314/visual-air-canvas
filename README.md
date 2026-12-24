@@ -71,6 +71,31 @@ The mouse can draw and use every tool too. Only superpowers need the camera.
 
 Press the lightning button with the camera on. Drawing pauses, and hand signs become powers:
 
+<table>
+  <tr>
+    <td width="33%" align="center"><img src="docs/images/power-fire.jpg" alt="Flames rising from a fist"><br><b>Fire</b></td>
+    <td width="33%" align="center"><img src="docs/images/power-shockwave.jpg" alt="Rings of light bursting from an open hand"><br><b>Shockwave</b></td>
+    <td width="33%" align="center"><img src="docs/images/power-shield.jpg" alt="A glowing shield over an open palm"><br><b>Shield</b></td>
+  </tr>
+  <tr>
+    <td width="33%" align="center"><img src="docs/images/power-lightning.jpg" alt="Lightning joining two pointing fingers"><br><b>Lightning</b></td>
+    <td width="33%" align="center"><img src="docs/images/power-laser.jpg" alt="A red beam from a pointing finger"><br><b>Laser</b></td>
+    <td width="33%" align="center"><img src="docs/images/power-web.jpg" alt="A web shot across the screen"><br><b>Web</b></td>
+  </tr>
+  <tr>
+    <td width="33%" align="center"><img src="docs/images/power-ice.jpg" alt="Ice shards and frost on the screen edges"><br><b>Ice</b></td>
+    <td width="33%" align="center"><img src="docs/images/power-claws.jpg" alt="Three green blades and slash marks"><br><b>Claws</b></td>
+    <td width="33%" align="center"><img src="docs/images/power-aura.jpg" alt="Golden rays from a raised thumb"><br><b>Hero aura</b></td>
+  </tr>
+  <tr>
+    <td width="33%" align="center"><img src="docs/images/power-kamehameha.jpg" alt="A wide blue beam from two hands"><br><b>Kamehameha</b></td>
+    <td width="33%" align="center"><img src="docs/images/power-bullets.jpg" alt="Bullet holes and cracks in the screen"><br><b>Bullets</b></td>
+    <td width="33%" align="center"><img src="docs/images/superpowers.webp" alt="The bar of hand signs along the bottom of the app"><br><b>Sign guide on screen</b></td>
+  </tr>
+</table>
+
+These pictures show the app's real effects over an illustrated hand instead of a webcam.
+
 | Hand sign | Power |
 |---|---|
 | Fist | Fire, which builds as you hold it |
