@@ -318,6 +318,7 @@ export class Engine {
       ctx.drawImage(this.el.back, 0, 0, STAGE_W, STAGE_H)
     }
     ctx.drawImage(this.el.ink, 0, 0, STAGE_W, STAGE_H)
+    if (this.powers) ctx.drawImage(this.el.fx, 0, 0, STAGE_W, STAGE_H)
     const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/png'))
     if (!blob) return notify('The picture could not be saved. Try again.')
     download(blob, 'air-canvas.png')
