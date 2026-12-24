@@ -116,3 +116,40 @@ export function closeSlides() {
   engine.doc.dropSlides()
   set({ slides: null })
 }
+
+// ---- Handwriting ----
+
+export async function convertHandwriting() {
+  if (get().busy) return
+  engine.settle()
+  const chosen = get().selected ? engine.selected : engine.doc.items
+  const strokes = chosen.filter((i): i is Stroke => i.kind === 'stroke')
+  if (!strokes.length) return notify('Write something first, then convert it.')
+  set({ busy: 'Reading your handwriting…' })
+  try {
+    const text = await ai.readHandwriting(strokes)
+    if (!text) return notify('No words found. Try writing larger, on one line.')
+    const b = bounds(strokes)!
+    const lines = text.split('\n')
+    const widest = Math.max(...lines.map((l) => l.length))
+    const item: TextItem = {
+      kind: 'text',
+      id: newId(),
+      text,
+      x: b.x + b.w / 2,
+      y: b.y + b.h / 2,
+      size: Math.max(18, Math.min(b.h / lines.length, (b.w / widest) * 1.9, 140)),
+      rotation: 0,
+      color: strokes[0].color,
+    }
+    const gone = new Set(strokes.map((s) => s.id))
+    engine.doc.commit([...engine.doc.items.filter((i) => !gone.has(i.id)), item])
+    set({ tool: 'select' })
+    engine.select([item.id])
+  } catch (e) {
+    console.error(e)
+    notify('The handwriting model could not load. Run "npm run setup", then try again.')
+  } finally {
+    set({ busy: '' })
+  }
+}
