@@ -148,3 +148,26 @@ describe('document', () => {
     expect(d.items).toHaveLength(1)
   })
 })
+
+describe('geometry', () => {
+  const line = stroke([{ x: 0, y: 0 }, { x: 200, y: 0 }])
+  it('splits a stroke where the eraser crosses it', () => {
+    const out = eraseAlong([line], { x: 100, y: -50 }, { x: 100, y: 50 }, 10)
+    expect(out).toHaveLength(2)
+    expect(bounds([out[0]])!.w).toBeLessThan(100)
+  })
+  it('returns the same array when nothing was erased', () => {
+    const items = [line]
+    expect(eraseAlong(items, { x: 0, y: 300 }, { x: 10, y: 300 }, 10)).toBe(items)
+  })
+  it('hits and misses', () => {
+    expect(hitTest([line], { x: 100, y: 5 })).toBe(line)
+    expect(hitTest([line], { x: 100, y: 90 })).toBeNull()
+  })
+  it('scales with two hands', () => {
+    const s = twoPointSimilarity({ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 200 })
+    const out = transformItem(line, s) as Stroke
+    expect(out.points[1].x).toBeCloseTo(0)
+    expect(out.points[1].y).toBeCloseTo(400)
+  })
+})
