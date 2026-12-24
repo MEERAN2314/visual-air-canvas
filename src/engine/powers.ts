@@ -100,4 +100,15 @@ export class Powers {
     beam(ctx, '#ff9a24', 3 * (1 - pulse) + 0.5, 1 - pulse, () => ctx.arc(h.palm.x, h.palm.y, h.size * (0.7 + pulse * 1.1), 0, TAU))
   }
 
+  /** Shafts of light around a point, uneven but steady from frame to frame. */
+  private rays(ctx: Ctx, at: Vec, color: string, n: number, long: number, alpha: number, seed: number) {
+    if (long < 2) return
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU + fixed(i + (seed % 97)) * 0.5
+      const l = long * (0.45 + 0.55 * fixed(i * 3 + (seed % 89)))
+      const m = polar(at, a, l * 0.55)
+      streak(ctx, color, m.x, m.y, l * 0.55, 5 + 12 * fixed(i * 7), a, alpha)
+    }
+  }
+
 }
