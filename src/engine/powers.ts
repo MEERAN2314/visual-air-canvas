@@ -137,4 +137,60 @@ export class Powers {
     }
   }
 
+  // ---- Shield: an open palm ----
+
+  private paintShield(ctx: Ctx, h: Hand, now: number, dt: number) {
+    const age = (now - h.since) / 1000
+    const R = Math.min(h.size * 1.75, 250)
+    const t = now / 1000
+    const w = R / 200
+    const O = { x: 0, y: 0 }
+    ctx.save()
+    // Lies flat against the hand: leans with it and narrows as it turns.
+    ctx.translate(h.palm.x, h.palm.y)
+    ctx.rotate(Math.atan2(h.aim.y, h.aim.x) + Math.PI / 2)
+    ctx.scale(h.turn, 1)
+    glow(ctx, '#ff8a1f', 0, 0, R * 1.6 * easeOut(age * 2.5), 0.3 + 0.06 * Math.sin(t * 5))
+    // Each layer waits its turn, then springs out and draws itself round.
+    const layer = (delay: number, spin: number, width: number, alpha: number, shape: (r: number, k: number) => void) => {
+      const k = clamp01((age - delay) * 2.2)
+      if (!k) return
+      ctx.save()
+      ctx.rotate(t * spin + (1 - easeOut(k)) * 2.5)
+      const r = R * spring(k)
+      beam(ctx, '#ff9a2e', width * w, alpha * k, () => shape(r, k), '#fff1cf')
+      ctx.restore()
+    }
+    const poly = (n: number, r: number, skip = 1, turn = 0) =>
+      follow(ctx, Array.from({ length: n + 1 }, (_, i) => polar(O, turn + ((i * skip) / n) * TAU, r)))
+    layer(0, 0.25, 3.2, 1, (r, k) => ctx.arc(0, 0, r, 0, TAU * easeOut(k)))
+    layer(0.08, -0.25, 1.6, 0.85, (r, k) => ctx.arc(0, 0, r * 0.84, 0, TAU * easeOut(k)))
+    layer(0.12, 0.35, 1.8, 0.85, (r) => { poly(4, r * 0.84); poly(4, r * 0.84, 1, TAU / 8) })
+    layer(0.2, -0.6, 2, 0.9, (r, k) => ctx.arc(0, 0, r * 0.52, 0, TAU * easeOut(k)))
+    layer(0.26, 0.9, 1.4, 0.8, (r) => poly(7, r * 0.52, 3))
+    layer(0.34, -1.4, 1.6, 0.9, (r) => { ctx.arc(0, 0, r * 0.2, 0, TAU); poly(3, r * 0.2); poly(3, r * 0.2, 1, Math.PI) })
+    // Made-up runes between the two outer rings.
+    layer(0.3, 0.25, 1.5, 0.95, (r) => {
+      for (let i = 0; i < 20; i++) {
+        const a = (i / 20) * TAU
+        for (let j = 0; j < 3; j++) {
+          const from = polar(O, a + (fixed(i * 9 + j) - 0.5) * 0.13, r * (0.87 + 0.1 * fixed(i * 5 + j * 3)))
+          const to = polar(O, a + (fixed(i * 4 + j * 7) - 0.5) * 0.13, r * (0.87 + 0.1 * fixed(i * 11 + j)))
+          ctx.moveTo(from.x, from.y)
+          ctx.lineTo(to.x, to.y)
+        }
+      }
+    })
+    // A glint that runs around the rim.
+    const glint = polar(O, t * 2.4, R * spring(age * 2.2))
+    glow(ctx, '#ffd98a', glint.x, glint.y, 44 * w, 0.9)
+    ctx.restore()
+    for (let i = this.sparks.count(age < 0.5 ? 320 : 110, dt); i > 0; i--) {
+      const a = rand(0, TAU)
+      const rim = polar(h.palm, a, R * (0.7 + 0.3 * h.turn))
+      const v = { x: -Math.sin(a) * 300 + rand(-70, 70), y: Math.cos(a) * 300 + rand(-70, 70) }
+      this.sparks.add('spark', rim, v, now, rand(250, 750), rand(4, 9), WARM[i % 3])
+    }
+  }
+
 }
