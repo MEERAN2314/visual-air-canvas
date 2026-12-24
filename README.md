@@ -33,3 +33,17 @@ The pen follows the tip of your pointer finger. If you'd rather not pinch, choos
 A short guide appears the first time you start and the first time you open 3D. Replay either from the **?** button.
 
 The mouse does everything too. Shortcuts: `D` draw, `E` erase, `V` select, `T` turn (3D), `[` `]` size, `Cmd/Ctrl+Z` undo, `Cmd/Ctrl+S` save, arrow keys change slide.
+
+## Features
+
+- Five brushes, eight colours, undo and redo, PNG export
+- Camera, whiteboard, blackboard or transparent background
+- Tidy shapes: rough circles, boxes, triangles and lines become clean ones
+- Handwriting to text (English)
+- Slides: draw over PDFs and pictures
+- Replay, with export to video
+- 3D drawing with shaded lines, shadows, ready-made solids and a depth gauge. With a mouse, scroll for depth and right-drag to turn
+- Games: guess my drawing, and letter tracing
+- Voice commands (English)
+
+Drawings are not saved between visits. Save a picture before closing the tab.
