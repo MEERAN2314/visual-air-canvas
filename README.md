@@ -58,6 +58,7 @@ If your system is set to reduce motion, the shaking is off and flashes are small
 
 - Five brushes, eight colours, undo and redo, PNG export
 - Camera, whiteboard, blackboard or transparent background
+- Superpowers: 11 hand-sign effects, from fire and lightning to a Kamehameha
 - Tidy shapes: rough circles, boxes, triangles and lines become clean ones
 - Handwriting to text (English)
 - Slides: draw over PDFs and pictures
