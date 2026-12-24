@@ -5,6 +5,7 @@ import { get, set, useStore } from '../store'
 import { GameBar } from './GameBar'
 import { LessonCard } from './LessonCard'
 import { PanelView } from './Panels'
+import { PowersBar } from './PowersBar'
 import { Start } from './Start'
 import { ColorTray, MenuTray, SelectionBar, SlideBar, Status, ToolTray } from './Trays'
 
@@ -18,6 +19,7 @@ export function App() {
   const top = useRef<HTMLCanvasElement>(null)
   const started = useStore((s) => s.started)
   const background = useStore((s) => s.background)
+  const powers = useStore((s) => s.powers)
 
   useEffect(() => {
     const engine = new Engine({
@@ -49,8 +51,7 @@ export function App() {
         </div>
         {started && (
           <>
-            <ToolTray />
-            <ColorTray />
+            {powers ? <PowersBar /> : <><ToolTray /><ColorTray /></>}
             <MenuTray />
             <PanelView />
             <Status />
