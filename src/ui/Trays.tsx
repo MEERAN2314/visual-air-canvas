@@ -1,8 +1,8 @@
 import {
   Box, ChevronLeft, CircleHelp, ChevronRight, Download, Eraser, Gamepad2, Image, Maximize, Mic, MousePointer2, Pencil,
-  Play, Presentation, Redo2, Rotate3d, Settings, Trash2, Type, Undo2, X, type LucideIcon,
+  Play, Presentation, Redo2, Rotate3d, Settings, Trash2, Type, Undo2, X, Zap, type LucideIcon,
 } from 'lucide-react'
-import { closeSlides, convertHandwriting, edit, getEngine, goToSlide } from '../actions'
+import { closeSlides, convertHandwriting, edit, getEngine, goToSlide, startPowers, stopPowers } from '../actions'
 import type { Brush, Tool } from '../engine/types'
 import { COLORS } from '../features/commands'
 import { get, set, SIZES, useStore, type Panel } from '../store'
@@ -128,10 +128,10 @@ const MENU: { id: Exclude<Panel, null>; label: string; icon: LucideIcon }[] = [
   { id: 'help', label: 'How to use', icon: CircleHelp },
 ]
 export function MenuTray() {
-  const panel = useStore((s) => s.panel)
+  const { panel, powers, camera } = useStore()
   return (
     <div data-ui className="tray right-[1.4cqw] top-1/2 -translate-y-1/2 flex-col" role="toolbar" aria-label="More">
-      <Key label="Save picture" icon={Download} onClick={() => void getEngine().savePng()} />
+      <Key label="Superpowers" icon={Zap} pressed={powers} disabled={camera === 'loading'} onClick={() => (powers ? stopPowers() : void startPowers())} />
       <Gap />
       {MENU.map((m) => (
         <Key
