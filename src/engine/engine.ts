@@ -535,6 +535,8 @@ export class Engine {
     }
     feed(this.main, a)
     feed(this.other, b)
+    // A hand that is over a button presses it instead of using a power.
+    this.powers?.see([a, b].map((t, i) => (t && ![this.main, this.other][i].hover ? t.landmarks : null)), now)
     set({ hands: found.length })
     if (found.length) did('hand')
   }
