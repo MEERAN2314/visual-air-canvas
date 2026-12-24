@@ -32,3 +32,19 @@ export function fitToStage(l: Landmark, camW: number, camH: number): Landmark {
   const sy = (camH * k) / STAGE_H
   return { x: 0.5 + (l.x - 0.5) * sx, y: 0.5 + (l.y - 0.5) * sy, z: l.z * sx }
 }
+
+const PALM = [0, 5, 9, 13, 17]
+const FOCAL = 1000 // typical webcam, in stage units
+/**
+ * Roughly how far the hand is from the camera, in metres. Compares the palm on screen with its
+ * real-world size, both seen from the camera, so tilting the hand doesn't look like moving it.
+ */
+export function handDistance(l: Landmark[], world?: Landmark[]) {
+  if (!world?.length) return (FOCAL * 0.09) / (d3(l[0], l[9]) || 1)
+  const spread = (pts: Vec[]) => {
+    const cx = pts.reduce((s, p) => s + p.x, 0) / pts.length
+    const cy = pts.reduce((s, p) => s + p.y, 0) / pts.length
+    return Math.sqrt(pts.reduce((s, p) => s + (p.x - cx) ** 2 + (p.y - cy) ** 2, 0))
+  }
+  return (FOCAL * spread(PALM.map((i) => world[i]))) / (spread(PALM.map((i) => toStage(l[i]))) || 1)
+}
