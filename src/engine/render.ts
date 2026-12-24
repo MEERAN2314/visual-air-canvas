@@ -118,3 +118,22 @@ export function drawItem(ctx: Ctx, it: Item) {
   }
   ctx.restore()
 }
+
+/** Draws a source to fill the stage (cover) or fit inside it (contain). */
+export function drawFitted(
+  ctx: Ctx,
+  src: CanvasImageSource,
+  w: number,
+  h: number,
+  { cover = false, mirror = false } = {},
+) {
+  if (!w || !h) return
+  const k = (cover ? Math.max : Math.min)(STAGE_W / w, STAGE_H / h)
+  ctx.save()
+  if (mirror) {
+    ctx.translate(STAGE_W, 0)
+    ctx.scale(-1, 1)
+  }
+  ctx.drawImage(src, (STAGE_W - w * k) / 2, (STAGE_H - h * k) / 2, w * k, h * k)
+  ctx.restore()
+}
