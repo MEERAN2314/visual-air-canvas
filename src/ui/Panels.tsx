@@ -105,7 +105,7 @@ function DepthPanel() {
     const blocked = !!slides || !!game
     return (
       <>
-        <Note>Draw in real space. Reach towards the camera to draw nearer, pull back to draw farther, then turn it around.</Note>
+        <Note>Draw in real space. Reach towards the camera to draw nearer, pull back to draw farther. Pinch with your other hand to turn the space.</Note>
         <button className="btn go" disabled={blocked} onClick={() => { if (powers) stopPowers(); e().set3d(true); set({ panel: null }); offerLesson('depth') }}>
           Start 3D drawing
         </button>
@@ -154,10 +154,9 @@ function HelpPanel() {
     ['Open palm', 'Erase'],
     ['Fist', 'Pause'],
     ['Hold over a button', 'Press it'],
-    ['Pinch with both hands', view3d ? 'Turn and zoom the view' : 'With the arrow tool: resize and rotate'],
     ...(view3d
-      ? ([['Reach forward or pull back', 'Draw nearer or farther'], ['Mouse', 'Scroll for depth, right-drag to turn']] as [string, string][])
-      : []),
+      ? ([['Other hand: pinch and move', 'Turn and tilt the space, even while you draw'], ['Other hand: fist, move up or down', 'Zoom in or out'], ['Reach forward or pull back', 'Draw nearer or farther'], ['Mouse', 'Scroll for depth, right-drag to turn']] as [string, string][])
+      : ([['Pinch with both hands', 'With the arrow tool: resize and rotate']] as [string, string][])),
   ]
   return (
     <>
