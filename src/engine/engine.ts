@@ -86,7 +86,11 @@ export class Engine {
   /** Selected item ids. */
   private selection = new Set<string>()
   private session: Session | null = null
-  private twoHand: { a: Vec; b: Vec; base: Item[]; view: View } | null = null
+  private twoHand: { a: Vec; b: Vec; base: Item[] } | null = null
+  /** The second hand holding the 3D space: pinched to turn it, or a fist to zoom. */
+  private grab: { mode: 'turn' | 'zoom'; at: Vec; moved: boolean } | null = null
+  /** The drawing hand has been seen, so a lone hand of the other side must be the helper. */
+  private knowsMain = false
   private main = newHand()
   private other = newHand()
   private tracker: Tracker | null = null
@@ -183,7 +187,8 @@ export class Engine {
     this.main = newHand()
     this.other = newHand()
     this.endSession()
-    this.twoHand = null
+    this.twoHand = this.grab = null
+    this.knowsMain = false
     if (this.powers) this.setPowers(false)
     set({ camera: 'off', hands: 0, ...(get().background === 'webcam' ? { background: 'whiteboard' } : {}) })
   }
@@ -201,6 +206,7 @@ export class Engine {
   }
   set3d(on: boolean) {
     this.endSession()
+    this.grab = null
     this.view = FRONT
     this.depthRef = this.mouseDepth = 0
     this.select([])
@@ -509,16 +515,20 @@ export class Engine {
 
   private updateHands(found: TrackedHand[], now: number) {
     const { leftHanded, sensitivity, drawWith } = get()
-    let [a, b] = found
+    let [a, b]: (TrackedHand | undefined)[] = found
+    const mainSide = leftHanded ? 'Left' : 'Right'
+    const pen = (h: TrackedHand) => toStage(h.landmarks[8])
     if (a && b) {
-      const pen = (h: TrackedHand) => toStage(h.landmarks[8])
       // Never swap hands in the middle of a stroke, or when the model gives both the same side.
       const byPlace = this.session !== null || a.side === b.side
       const swap = byPlace
         ? dist(pen(b), this.main.pos) < dist(pen(a), this.main.pos)
-        : a.side !== (leftHanded ? 'Left' : 'Right')
+        : this.grab
+          ? dist(pen(a), this.other.pos) < dist(pen(b), this.other.pos)
+          : a.side !== mainSide
       if (swap) [a, b] = [b, a]
-    }
+    } else if (a && get().view3d && this.isHelper(a, pen(a), mainSide)) [a, b] = [undefined, a]
+    if (a?.side === mainSide) this.knowsMain = true
     const feed = (h: Hand, t: TrackedHand | undefined) => {
       if (!t) {
         if (h.reading && now - h.seen > LOST_MS) {
@@ -541,6 +551,51 @@ export class Engine {
     this.powers?.see([a, b].map((t, i) => (t && ![this.main, this.other][i].hover ? t.landmarks : null)), now)
     set({ hands: found.length })
     if (found.length) did('hand')
+  }
+
+  /** With one hand in view in 3D, tells whether it is the one that turns the space, not the one that draws. */
+  private isHelper(h: TrackedHand, pen: Vec, mainSide: TrackedHand['side']) {
+    const { main, other } = this
+    const otherSide = this.knowsMain && h.side !== mainSide
+    // Tracking may have just dropped one of two hands: the one left is whichever was here.
+    if (main.reading && other.reading) return dist(pen, other.pos) < dist(pen, main.pos)
+    if (main.reading) return otherSide && dist(pen, main.pos) > 300
+    return this.grab !== null || otherSide
+  }
+
+  /** Second hand in 3D. Leaves the drawing hand alone, so both can work at once. */
+  private turnSpace(now: number, overUi: boolean) {
+    const { other } = this
+    const r = other.reading
+    const mode = r?.gesture === 'pinch' ? 'turn' : r?.gesture === 'fist' ? 'zoom' : null
+    if (this.grab && this.grab.mode !== mode) {
+      if (this.grab.moved) did('turn')
+      this.grab = null
+    }
+    if (!r || !mode || this.replay || this.session?.kind === 'orbit') {
+      this.grab = null
+      return
+    }
+    if (!this.grab) {
+      // A pinch that began on a button only presses it, even if it then slides off.
+      if (!overUi && !(mode === 'turn' && other.pressed)) this.grab = { mode, at: r.palm, moved: false }
+      return
+    }
+    // Follow the palm, which stays steady while the fingers close and open.
+    const g = this.grab
+    const k = 1 - Math.exp(-Math.min(now - this.last, 100) / 55)
+    const to = { x: g.at.x + (r.palm.x - g.at.x) * k, y: g.at.y + (r.palm.y - g.at.y) * k }
+    if (!g.moved) {
+      // A resting fist shouldn't zoom, so that needs a clearer move to begin.
+      if (dist(r.palm, g.at) < (mode === 'zoom' ? 32 : 8)) return
+      g.moved = true
+      g.at = r.palm
+      return
+    }
+    const { yaw, pitch, zoom } = this.view
+    if (mode === 'turn') this.setView({ yaw: yaw + (to.x - g.at.x) * 0.006, pitch: pitch - (to.y - g.at.y) * 0.006, zoom })
+    else this.setView({ yaw, pitch, zoom: zoom * Math.exp((g.at.y - to.y) * 0.005) })
+    g.at = to
   }
 
   /** Lets a hand press on-screen buttons: pinch on one, or hover until the ring fills. */
@@ -579,34 +634,31 @@ export class Engine {
     // 'aim' appears only when the person chose to draw by pointing.
     const mainPinch = g === 'pinch' || g === 'aim'
     const otherPinch = other.reading?.gesture === 'pinch'
-    const overUi = other.reading ? this.touchUi(other, now) : false
+    // A hand that is turning the space may pass over buttons without pressing them.
+    if (this.grab) other.hover = null
+    const overUi = other.reading && !this.grab ? this.touchUi(other, now) : false
 
-    // Both hands pinching: turn and zoom the view in 3D, or resize the selection when flat.
     const { view3d } = get()
+    if (view3d) this.turnSpace(now, overUi)
+
+    // Both hands pinching on a flat drawing: resize and rotate the selection.
     const bothPinch = g === 'pinch' && otherPinch && !overUi && !this.replay
-    if (bothPinch && (view3d || this.toolAction() === 'select')) {
+    if (bothPinch && !view3d && this.toolAction() === 'select') {
       if (!this.twoHand) {
         // One hand always lands first; don't leave the dot or box it started.
         const s = this.session
         if (s?.kind === 'marquee' || (s?.kind === 'draw' && now - s.start < 500)) this.session = null
         this.endSession()
-        if (!view3d && !this.selection.size) this.select(this.doc.items.map((i) => i.id))
-        this.twoHand = { a: main.pos, b: other.pos, base: this.doc.items, view: this.view }
+        if (!this.selection.size) this.select(this.doc.items.map((i) => i.id))
+        this.twoHand = { a: main.pos, b: other.pos, base: this.doc.items }
       }
-      const { a, b, base, view } = this.twoHand
+      const { a, b, base } = this.twoHand
       const t = twoPointSimilarity(a, b, main.pos, other.pos)
-      if (view3d) {
-        this.setView({
-          yaw: view.yaw + (t.to.x - t.from.x) * 0.006,
-          pitch: view.pitch - (t.to.y - t.from.y) * 0.006,
-          zoom: view.zoom * t.scale,
-        })
-      } else this.doc.preview(base.map((i) => (this.selection.has(i.id) ? transformItem(i, t) : i)))
+      this.doc.preview(base.map((i) => (this.selection.has(i.id) ? transformItem(i, t) : i)))
       main.pressed = other.pressed = true
       return
     }
     if (this.twoHand) {
-      if (view3d && this.view !== this.twoHand.view) did('turn')
       this.twoHand = null
       this.doc.commit()
       this.session = { kind: 'idle' }
@@ -665,7 +717,7 @@ export class Engine {
       this.inkDirty = true
       if (now - this.replay.start > this.replay.line.total + 700) this.stopReplay()
     }
-    if (get().spin && get().view3d && !this.session && !this.twoHand) {
+    if (get().spin && get().view3d && !this.session && !this.grab) {
       this.setView({ ...this.view, yaw: this.view.yaw + Math.min(now - this.last, 50) * 0.0006 })
     }
     this.last = now
