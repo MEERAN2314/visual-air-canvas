@@ -17,7 +17,7 @@ const LESSONS: Record<LessonId, () => Step[]> = {
   ],
   depth: () => [
     { wait: 'depth', hand: `${draw()} and draw while moving your hand towards the camera, then away. The Near–Far gauge shows your depth.`, mouse: 'Drag to draw, and scroll while you drag. The Near–Far gauge shows your depth.' },
-    { wait: 'turn', hand: 'Pinch with both hands and move them together to turn your drawing. Spread them apart to zoom in.', mouse: 'Hold the right mouse button and drag to turn your drawing. Pinch the trackpad, or hold Ctrl and scroll, to zoom.' },
+    { wait: 'turn', hand: 'Now your other hand: pinch and move it to turn the space. Make a fist and move it up or down to zoom. You can keep drawing meanwhile.', mouse: 'Hold the right mouse button and drag to turn your drawing. Pinch the trackpad, or hold Ctrl and scroll, to zoom.' },
     { wait: 'move', hand: 'Choose the arrow on the left. Then pinch a line and move your hand to carry it, also nearer or farther.', mouse: 'Choose the arrow on the left, then drag a line. Scroll while dragging to push it farther away.' },
   ],
 }
