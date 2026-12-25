@@ -828,7 +828,9 @@ export class Engine {
         ctx.fill()
       }
     }
-    if (r.gesture === 'fist') {
+    if (!isMain && get().view3d && (r.gesture === 'fist' || (r.gesture === 'pinch' && this.grab))) {
+      grip(ctx, r.gesture === 'fist' ? r.palm : h.pos, r.gesture === 'pinch', !!this.grab?.moved)
+    } else if (r.gesture === 'fist') {
       // Paused: two bars.
       ctx.fillStyle = '#fff'
       ctx.strokeStyle = '#16181d'
@@ -896,6 +898,33 @@ function ring(ctx: CanvasRenderingContext2D, p: Vec, r: number) {
   ctx.stroke()
   ctx.lineWidth = 2.5
   ctx.strokeStyle = '#fff'
+  ctx.stroke()
+  ctx.restore()
+}
+
+/** Cursor of the hand holding the 3D space: arrows four ways to turn, or up and down to zoom. */
+function grip(ctx: CanvasRenderingContext2D, p: Vec, turn: boolean, on: boolean) {
+  ctx.save()
+  ctx.translate(p.x, p.y)
+  ctx.beginPath()
+  ctx.arc(0, 0, 27, 0, 7)
+  ctx.fillStyle = on ? '#2457f5' : 'rgba(22,24,29,.8)'
+  ctx.fill()
+  ctx.lineWidth = 3
+  ctx.strokeStyle = '#fff'
+  ctx.stroke()
+  ctx.lineCap = ctx.lineJoin = 'round'
+  ctx.beginPath()
+  for (let i = 0; i < 4; i++) {
+    if (turn || i % 2 === 0) {
+      ctx.moveTo(0, -4)
+      ctx.lineTo(0, -17)
+      ctx.moveTo(-5, -12)
+      ctx.lineTo(0, -17)
+      ctx.lineTo(5, -12)
+    }
+    ctx.rotate(Math.PI / 2)
+  }
   ctx.stroke()
   ctx.restore()
 }
