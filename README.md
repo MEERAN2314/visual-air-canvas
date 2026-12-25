@@ -41,7 +41,8 @@ Open the address it prints. The camera only works on `localhost` or over HTTPS, 
 | Second hand | Press buttons while the first hand draws |
 | Pinch with both hands (select tool) | Move, resize and rotate |
 | In 3D: reach forward or pull back | Draw nearer or farther |
-| In 3D: pinch with both hands | Turn and zoom the view |
+| In 3D: pinch with your other hand and move it | Turn and tilt the space, even while you draw |
+| In 3D: make a fist with your other hand, move it up or down | Zoom in or out |
 
 The pen follows the tip of your pointer finger. If you'd rather not pinch, choose **Settings > Draw by > Pointing** to draw whenever only that finger is up.
 
